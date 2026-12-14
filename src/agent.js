@@ -81,6 +81,7 @@ export async function recommend({index,key='',note,progress,consent,signal}){
    engine.predict=async()=>{
     const prediction=await model.score(index)
     note('FLAN-T5 | decoder scores '+prediction.scores.join(' / '))
+    note('Word overlap | '+prediction.overlap.join(' / '))
     return prediction
    }
   }

@@ -32,8 +32,18 @@ async function score(goal){
  processors.push(new Capture())
  await model.generate({...inputs,max_new_tokens:1,do_sample:false,logits_processor:processors})
  if(!scores?.every(Number.isFinite))throw Error('Invalid decoder scores')
- const best=scores.indexOf(Math.max(...scores))
- return {setting:options[best][0],scores:scores.map(n=>Number(n.toFixed(3)))}
+ // Literal terms matter when two semantic scores are close. One point at
+ // most for matching all the content words in a candidate. Same formula for
+ // all six. The goal index never takes part in ranking.
+ const words=text=>new Set(text.toLowerCase().match(/[a-z]{4,}/g)||[])
+ const user=words(goal)
+ const overlap=options.map(([,title])=>{
+  const terms=words(title)
+  return [...terms].filter(t=>user.has(t)).length/Math.max(1,terms.size)
+ })
+ const rank=scores.map((value,i)=>value+overlap[i])
+ const best=rank.indexOf(Math.max(...rank))
+ return {setting:options[best][0],overlap:overlap.map(n=>Number(n.toFixed(3))),scores:scores.map(n=>Number(n.toFixed(3)))}
 }
 self.onmessage=async({data})=>{
  try{
