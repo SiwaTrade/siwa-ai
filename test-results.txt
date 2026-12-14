@@ -5,67 +5,67 @@ TAP version 13
 # Subtest: empty permission list blocks all context
 ok 1 - empty permission list blocks all context
   ---
-  duration_ms: 3.2285
+  duration_ms: 6.0968
   type: 'test'
   ...
 # Subtest: medical data, injected nested strings and invalid values are discarded
 ok 2 - medical data, injected nested strings and invalid values are discarded
   ---
-  duration_ms: 0.7416
+  duration_ms: 1.433
   type: 'test'
   ...
 # Subtest: share only the selected fields
 ok 3 - share only the selected fields
   ---
-  duration_ms: 0.2624
+  duration_ms: 0.365
   type: 'test'
   ...
 # Subtest: reject inherited properties
 ok 4 - reject inherited properties
   ---
-  duration_ms: 0.2555
+  duration_ms: 0.2548
   type: 'test'
   ...
 # Subtest: require correct window, origin, type and request ID
 ok 5 - require correct window, origin, type and request ID
   ---
-  duration_ms: 1.7704
+  duration_ms: 5.1072
   type: 'test'
   ...
 # Subtest: unknown rewrite cannot change a medical or numerical instruction
 ok 6 - unknown rewrite cannot change a medical or numerical instruction
   ---
-  duration_ms: 0.3198
+  duration_ms: 0.5054
   type: 'test'
   ...
 # Subtest: reference network rejects unknown tool references
 ok 7 - reference network rejects unknown tool references
   ---
-  duration_ms: 6.8657
+  duration_ms: 8.4429
   type: 'test'
   ...
 # Subtest: display actions reject unknown fields, invalid values and unsupported commands
 ok 8 - display actions reject unknown fields, invalid values and unsupported commands
   ---
-  duration_ms: 1.5517
+  duration_ms: 2.047
   type: 'test'
   ...
 # Subtest: passport public manifest, network and links return CORS
 ok 9 - passport public manifest, network and links return CORS
   ---
-  duration_ms: 81.4277
+  duration_ms: 212.0884
   type: 'test'
   ...
 # Subtest: clinic public manifest, network and links return CORS
 ok 10 - clinic public manifest, network and links return CORS
   ---
-  duration_ms: 19.7747
+  duration_ms: 55.0645
   type: 'test'
   ...
 # Subtest: pharmacy public manifest, network and links return CORS
 ok 11 - pharmacy public manifest, network and links return CORS
   ---
-  duration_ms: 19.6779
+  duration_ms: 49.5713
   type: 'test'
   ...
 # clinic simulated decision bodies [{"type":"decision","approved":false},{"type":"decision","approved":true,"access_needs":{"text_scale":1.5,"large_targets":true}}]
@@ -77,69 +77,81 @@ ok 11 - pharmacy public manifest, network and links return CORS
 # Subtest: local phrase service rejects an untrusted origin
 ok 12 - local phrase service rejects an untrusted origin
   ---
-  duration_ms: 4.6998
+  duration_ms: 11.4419
   type: 'test'
   ...
 # Subtest: clinic simulated browser windows + zero-fetch profile path + deny and approve
 ok 13 - clinic simulated browser windows + zero-fetch profile path + deny and approve
   ---
-  duration_ms: 17.2533
+  duration_ms: 20.5419
   type: 'test'
   ...
 # Subtest: pharmacy simulated browser windows + zero-fetch profile path + deny and approve
 ok 14 - pharmacy simulated browser windows + zero-fetch profile path + deny and approve
   ---
-  duration_ms: 11.4966
+  duration_ms: 16.2232
   type: 'test'
   ...
 # Subtest: approved local phrase call returns only reviewed wording
 ok 15 - approved local phrase call returns only reviewed wording
   ---
-  duration_ms: 9.4431
+  duration_ms: 14.3592
   type: 'test'
   ...
 # Subtest: passport uses the pinned Engine, real OpenRouter route and a bounded loop
 ok 16 - passport uses the pinned Engine, real OpenRouter route and a bounded loop
   ---
-  duration_ms: 91.2712
+  duration_ms: 114.2055
   type: 'test'
   ...
 # Subtest: clinic uses the pinned Engine, real OpenRouter route and a bounded loop
 ok 17 - clinic uses the pinned Engine, real OpenRouter route and a bounded loop
   ---
-  duration_ms: 110.6959
+  duration_ms: 134.3022
   type: 'test'
   ...
 # Subtest: pharmacy uses the pinned Engine, real OpenRouter route and a bounded loop
 ok 18 - pharmacy uses the pinned Engine, real OpenRouter route and a bounded loop
   ---
-  duration_ms: 101.3069
+  duration_ms: 110.3145
   type: 'test'
   ...
 # Subtest: constrained model adapter requires the site receipt and respects model output
 ok 19 - constrained model adapter requires the site receipt and respects model output
   ---
-  duration_ms: 9.0313
+  duration_ms: 10.158
   type: 'test'
   ...
 # Subtest: untrusted model prose cannot become a display action
 ok 20 - untrusted model prose cannot become a display action
   ---
-  duration_ms: 3.4939
+  duration_ms: 2.5051
   type: 'test'
   ...
 # Subtest: public site action reveals only names of supported settings
 ok 21 - public site action reveals only names of supported settings
   ---
-  duration_ms: 5.3839
+  duration_ms: 2.6676
   type: 'test'
   ...
-1..21
-# tests 21
+# Subtest: no provider selection means OpenRouter and a missing key stops before inference
+ok 22 - no provider selection means OpenRouter and a missing key stops before inference
+  ---
+  duration_ms: 1.4223
+  type: 'test'
+  ...
+# Subtest: bridge offers public setting names only, no profile or writable action
+ok 23 - bridge offers public setting names only, no profile or writable action
+  ---
+  duration_ms: 8.5011
+  type: 'test'
+  ...
+1..23
+# tests 23
 # suites 0
-# pass 21
+# pass 23
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 2065.2465
+# duration_ms 2814.4395

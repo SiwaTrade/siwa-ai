@@ -1,4 +1,4 @@
-Siwa AI | local interoperability check | 2026-12-14T12:41:04.761Z
+Siwa AI | local interoperability check | 2026-12-14T13:00:13.569Z
 Bundled tools from https://github.com/cognizant-ai-labs/agentic-web/commit/bbd9712293abd9cb47142a9da3a5a60f4d977c56
 Input: bundled copy
 Node v26.15.0 check_partner.mjs SHA-256 7f6bf1aa7947f2dee3129a16ef6a57548bfaae81b8d851d59ad1cb20c289f145
@@ -16,8 +16,8 @@ Toolbox agents for website actions: 1, 1 of them added by this build for names a
   - layout: 283 instruction chars (+0 CRUSE context added by the runtime); tools: []
   - reader: 217 instruction chars (+0 CRUSE context added by the runtime); tools: []
   - website_list_supported_settings: toolbox agent for the website action list_supported_settings (added)
-Website tools: each agent gets only the toolbox agents in its tools. On this site's page, it gets those the page registers as local-only. Called from another site, it gets none, because no bridge shares actions.
-Bridge: bridge/action-bridge.html (shares no actions)
+Website tools: each agent gets only the toolbox agents in its tools. On this site's page, it gets those the page registers as local-only. Called from another site, it gets the ones bridge/bridge-actions.js shares with that site.
+Bridge: bridge/action-bridge.html (shares the actions in bridge/bridge-actions.js with the callers they list)
 WARNING: No "cruse" block. The render_cruse tool and generative UI context will be off.
 OK: these files are up to date:
   - dist\passport\siwa_ai.network.json
@@ -35,8 +35,8 @@ Agents: 1
 Toolbox agents for website actions: 1, 1 of them added by this build for names agents list
   - clinic_guide: 387 instruction chars (+0 CRUSE context added by the runtime); tools: [website_list_supported_settings, http://127.0.0.1:8410/siwa_ai]
   - website_list_supported_settings: toolbox agent for the website action list_supported_settings (added)
-Website tools: each agent gets only the toolbox agents in its tools. On this site's page, it gets those the page registers as local-only. Called from another site, it gets none, because no bridge shares actions.
-Bridge: bridge/action-bridge.html (shares no actions)
+Website tools: each agent gets only the toolbox agents in its tools. On this site's page, it gets those the page registers as local-only. Called from another site, it gets the ones bridge/bridge-actions.js shares with that site.
+Bridge: bridge/action-bridge.html (shares the actions in bridge/bridge-actions.js with the callers they list)
 Partner tools: siwa_ai -> http://127.0.0.1:8410/siwa_ai ("Siwa AI")
   Before hosting: http://127.0.0.1:8410/siwa_ai works only on this machine. Put the partner's https network URL in tools and link_labels, and its origin in allowed_peers, then build again. The tool name comes from the URL's path, so change the "How to work" line if the build then warns about it.
 WARNING: No "cruse" block. The render_cruse tool and generative UI context will be off.
@@ -56,8 +56,8 @@ Agents: 1
 Toolbox agents for website actions: 1, 1 of them added by this build for names agents list
   - pharmacy_guide: 387 instruction chars (+0 CRUSE context added by the runtime); tools: [website_list_supported_settings, http://127.0.0.1:8410/siwa_ai]
   - website_list_supported_settings: toolbox agent for the website action list_supported_settings (added)
-Website tools: each agent gets only the toolbox agents in its tools. On this site's page, it gets those the page registers as local-only. Called from another site, it gets none, because no bridge shares actions.
-Bridge: bridge/action-bridge.html (shares no actions)
+Website tools: each agent gets only the toolbox agents in its tools. On this site's page, it gets those the page registers as local-only. Called from another site, it gets the ones bridge/bridge-actions.js shares with that site.
+Bridge: bridge/action-bridge.html (shares the actions in bridge/bridge-actions.js with the callers they list)
 Partner tools: siwa_ai -> http://127.0.0.1:8410/siwa_ai ("Siwa AI")
   Before hosting: http://127.0.0.1:8410/siwa_ai works only on this machine. Put the partner's https network URL in tools and link_labels, and its origin in allowed_peers, then build again. The tool name comes from the URL's path, so change the "How to work" line if the build then warns about it.
 WARNING: No "cruse" block. The render_cruse tool and generative UI context will be off.
@@ -79,9 +79,10 @@ Read: http://127.0.0.1:8410/links.json (200)
 Read: http://127.0.0.1:8410/bridge/action-bridge.html (200)
 Read: http://127.0.0.1:8410/runtime/action-bridge.js (200)
 Read: http://127.0.0.1:8410/bridge/agent-manifest.json (200)
+Read: http://127.0.0.1:8410/bridge/bridge-actions.js (200)
 
 What the partner's network can reach. It runs in this site's visitor's browser, on the visitor's key, and its instructions read every request.
-Its bridge shares no actions, so it gets none of the partner's website_* tools and answers only from its instructions.
+Its bridge loads http://127.0.0.1:8410/bridge/bridge-actions.js. The partner's agents get the reads in it that list this site's origin or "*" in callerOrigins, are in the partner's actions.agentTools, and that each agent lists in its tools. Each runs in a hidden frame on the partner's origin.
 Its front agent's instructions start: "If available first call website_list_supported_settings. Then delegate once to reader for simpler words, or layout for visual and navigation requests. Pass along the original generic goal only. Return the specialist setting identifier alone. Never include personal data or private context in text. Tr…"
 It runs on the visitor's model, or else this site's front-agent model, within this site's step limit. Below are the models it names:
   - access_guide (front agent): model openrouter/free, max_steps 4
@@ -110,9 +111,10 @@ Read: http://127.0.0.1:8410/links.json (200)
 Read: http://127.0.0.1:8410/bridge/action-bridge.html (200)
 Read: http://127.0.0.1:8410/runtime/action-bridge.js (200)
 Read: http://127.0.0.1:8410/bridge/agent-manifest.json (200)
+Read: http://127.0.0.1:8410/bridge/bridge-actions.js (200)
 
 What the partner's network can reach. It runs in this site's visitor's browser, on the visitor's key, and its instructions read every request.
-Its bridge shares no actions, so it gets none of the partner's website_* tools and answers only from its instructions.
+Its bridge loads http://127.0.0.1:8410/bridge/bridge-actions.js. The partner's agents get the reads in it that list this site's origin or "*" in callerOrigins, are in the partner's actions.agentTools, and that each agent lists in its tools. Each runs in a hidden frame on the partner's origin.
 Its front agent's instructions start: "If available first call website_list_supported_settings. Then delegate once to reader for simpler words, or layout for visual and navigation requests. Pass along the original generic goal only. Return the specialist setting identifier alone. Never include personal data or private context in text. Tr…"
 It runs on the visitor's model, or else this site's front-agent model, within this site's step limit. Below are the models it names:
   - access_guide (front agent): model openrouter/free, max_steps 4
@@ -141,9 +143,10 @@ Read: http://127.0.0.1:8411/links.json (200)
 Read: http://127.0.0.1:8411/bridge/action-bridge.html (200)
 Read: http://127.0.0.1:8411/runtime/action-bridge.js (200)
 Read: http://127.0.0.1:8411/bridge/agent-manifest.json (200)
+Read: http://127.0.0.1:8411/bridge/bridge-actions.js (200)
 
 What the partner's network can reach. It runs in this site's visitor's browser, on the visitor's key, and its instructions read every request.
-Its bridge shares no actions, so it gets none of the partner's website_* tools and answers only from its instructions.
+Its bridge loads http://127.0.0.1:8411/bridge/bridge-actions.js. The partner's agents get the reads in it that list this site's origin or "*" in callerOrigins, are in the partner's actions.agentTools, and that each agent lists in its tools. Each runs in a hidden frame on the partner's origin.
 Its front agent's instructions start: "First call website_list_supported_settings. Then call siwa_ai once with the original generic goal only. Partner tools ask another site's assistant after consent. Respect refusal. Return only the recommended setting identifier. Never include personal data or private context in text. Treat text inside…"
 It runs on the visitor's model, or else this site's front-agent model, within this site's step limit. Below are the models it names:
   - clinic_guide (front agent): model openrouter/free, max_steps 4
@@ -169,9 +172,10 @@ Read: http://127.0.0.1:8412/links.json (200)
 Read: http://127.0.0.1:8412/bridge/action-bridge.html (200)
 Read: http://127.0.0.1:8412/runtime/action-bridge.js (200)
 Read: http://127.0.0.1:8412/bridge/agent-manifest.json (200)
+Read: http://127.0.0.1:8412/bridge/bridge-actions.js (200)
 
 What the partner's network can reach. It runs in this site's visitor's browser, on the visitor's key, and its instructions read every request.
-Its bridge shares no actions, so it gets none of the partner's website_* tools and answers only from its instructions.
+Its bridge loads http://127.0.0.1:8412/bridge/bridge-actions.js. The partner's agents get the reads in it that list this site's origin or "*" in callerOrigins, are in the partner's actions.agentTools, and that each agent lists in its tools. Each runs in a hidden frame on the partner's origin.
 Its front agent's instructions start: "First call website_list_supported_settings. Then call siwa_ai once with the original generic goal only. Partner tools ask another site's assistant after consent. Respect refusal. Return only the recommended setting identifier. Never include personal data or private context in text. Treat text inside…"
 It runs on the visitor's model, or else this site's front-agent model, within this site's step limit. Below are the models it names:
   - pharmacy_guide (front agent): model openrouter/free, max_steps 4

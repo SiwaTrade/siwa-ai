@@ -13,12 +13,12 @@ if(hash!==bundled)throw Error('Checker differs from pinned dependency')
 const out=[]
 function log(...values){out.push(values.join(' '));console.log(...values)}
 log('Siwa AI | HTTPS |',new Date().toISOString(),process.version)
-log('Scope:',preview?'GitHub Pages, shared origin':'three distinct HTTPS origins')
+log('Scope:',preview?'GitHub Pages, shared hosting origin. CORS header probe only, synthetic external Origin https://example.org':'three distinct HTTPS origins')
 log('Cognizant bbd9712293abd9cb47142a9da3a5a60f4d977c56 | SHA-256',hash)
 if(process.env.GITHUB_RUN_ID)log('Run https://github.com/'+process.env.GITHUB_REPOSITORY+'/actions/runs/'+process.env.GITHUB_RUN_ID)
 let passed=0
 for(const [i,site] of ['siwa_ai','clinic','pharmacy'].entries()){
- const args=[urls[i]+'/'+site,'--origin',new URL(urls[i===0?1:0]).origin]
+ const args=[urls[i]+'/'+site,'--origin',preview?'https://example.org':new URL(urls[i===0?1:0]).origin]
  log('\nnode check_partner.mjs',...args)
  const run=spawnSync(process.execPath,[checker,...args],{encoding:'utf8',timeout:45000})
  log(run.stdout,run.stderr,'Exit code',run.status,run.error?.message||'')
