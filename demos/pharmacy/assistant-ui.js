@@ -6,13 +6,13 @@ export function attachAssistant(place,apply){
  const box=document.createElement('details')
  box.className='box assistant'
  box.innerHTML=`<summary>Find a setting with Siwa AI</summary>
- <p>Choose one goal. Your passport and form selections stay out of the AI request.</p>
+ <p>Choose one of six goals. Your passport and form selections stay out of the model request.</p>
  <label for="goal">What would help?</label>
  <select id="goal">${goals.map((g,i)=>`<option value="${i}">${g}</option>`).join('')}</select>
- <label for="provider">Run the model</label>
- <select id="provider"><option value="local">On this device · free</option><option value="byok">OpenRouter · my API key</option></select>
- <p id="localNote">First use downloads FLAN-T5 and its software from Hugging Face and jsDelivr (about 100 MB). These services see your network address. Your browser combines model scores with matching words.</p>
- <div id="byok" hidden><p>OpenRouter and a free model provider receive the selected goal, tool descriptions and public results. Keys go only to OpenRouter for this run. Availability varies.</p>
+ <label for="provider">Choose a provider and model</label>
+ <select id="provider"><option value="byok" selected>OpenRouter - openrouter/free (key required)</option><option value="local">On this device - FLAN-T5 (free)</option></select>
+ <p id="localNote" hidden>Six-option classifier. The app sets the tool order. First use downloads FLAN-T5 and its software from Hugging Face and jsDelivr (about 100 MB). These services see your network address. Your browser combines model scores with matching words.</p>
+ <div id="byok"><p>Default route <code>https://openrouter.ai/api/v1</code>. Choose On this device above to continue without a key. OpenRouter and a free model provider receive the selected goal, tool descriptions and public results. Keys go only to OpenRouter for this run. Availability varies.</p>
  <label for="apiKey">OpenRouter key</label><input type="password" id="apiKey" autocomplete="off" spellcheck="false" maxlength="250"></div>
  <button type="button" class="primary full" id="ask">Get suggestion</button>
  <p id="response" role="status"></p><button id="accept" class="full" hidden>Try suggestion</button>
@@ -33,6 +33,7 @@ export function attachAssistant(place,apply){
  }
  el('goal').onchange=clear
  window.addEventListener('pagehide',clear)
+ window.addEventListener('pageshow',()=>{el('provider').value='byok';el('provider').onchange()})
  function consent(info){
   return new Promise(resolve=>{
    const d=document.createElement('dialog')
@@ -48,16 +49,20 @@ export function attachAssistant(place,apply){
   })
  }
  el('ask').onclick=async()=>{
-  const cloud=el('provider').value==='byok',key=cloud?el('apiKey').value.trim():''
+  const provider=el('provider').value,cloud=provider==='byok',key=cloud?el('apiKey').value.trim():''
   clear()
-  if(cloud&&!key){status('Enter an OpenRouter key or choose the on-device model.');return}
+  el('activity').textContent=''
+  if(cloud&&!/^sk-or-[\w-]{12,250}$/.test(key)){
+   note('OpenRouter | setup required | no model started')
+   status('OpenRouter setup required. Enter a valid key or choose On this device above. No model started.')
+   el('provider').focus();return
+  }
   const controls=['ask','provider','goal','apiKey'].map(el)
   controls.forEach(c=>c.disabled=true)
-  el('activity').textContent=''
   status('Opening the reference runtime…')
   try{
    const {recommend}=await import('./agent.js')
-   const setting=await recommend({index:Number(el('goal').value),key,note,progress:status,consent,signal:AbortSignal.timeout(360000)})
+   const setting=await recommend({provider,index:Number(el('goal').value),key,note,progress:status,consent,signal:AbortSignal.timeout(360000)})
    status(fields[setting][0]+'. '+fields[setting][1])
    el('accept').hidden=false
    el('accept').textContent=config.site==='passport'?'Preview this change':'Try this change'

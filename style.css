@@ -123,3 +123,5 @@ footer{font-size:.9rem;color:var(--muted);text-align:center;padding-top:28px}
 .assistant #response{color:var(--ink);font-weight:600}
 .assistant summary:focus-visible,.assistant select:focus-visible,.assistant input:focus-visible{outline:3px solid var(--p);outline-offset:3px}
 .assistant pre,dialog pre{overflow-wrap:anywhere;white-space:pre-wrap}
+
+.assistant code{overflow-wrap:anywhere}

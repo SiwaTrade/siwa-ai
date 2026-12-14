@@ -30,6 +30,8 @@
     "public_mcp_facade": false
   },
   "siwa_local_model": {
+    "selection": "explicit",
+    "router": "browser://siwa-local",
     "id": "Xenova/flan-t5-small",
     "device": "wasm",
     "dtype": "q8",
