@@ -59,7 +59,9 @@ try{
  }
  assert.deepEqual(posts,[])
  record('Profile and consent path POST requests: 0')
- for(const [site,index] of [[passport,0],[clinic,1],[pharmacy,2]]){
+ const expected=['large_targets','plain_language','step_by_step','text_scale','reduced_motion','high_contrast']
+ const outcomes=[]
+ for(const [site,index] of [[passport,0],[clinic,1],[pharmacy,2],[passport,3],[passport,4],[passport,5]]){
   await page.goto(site+'/')
   await page.click('.assistant > summary')
   await page.selectOption('#goal',String(index))
@@ -76,8 +78,12 @@ try{
   assert.match(activity,/Agent .*access_guide/)
   assert.match(activity,/Agent .* (reader|layout)/)
   assert.equal(await page.isVisible('#accept'),true)
+  outcomes.push(activity.match(/Suggested .* ([a-z_]+)/)?.[1])
   await page.click('#accept')
  }
+ record('Expected '+expected.join(', '))
+ record('Observed '+outcomes.join(', '))
+ assert.deepEqual(outcomes,expected)
  record('PASS | actual on-device model, read tool, delegation and visitor acceptance')
 }finally{
  await browser?.close()
