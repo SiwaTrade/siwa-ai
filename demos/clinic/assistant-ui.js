@@ -11,7 +11,7 @@ export function attachAssistant(place,apply){
  <select id="goal">${goals.map((g,i)=>`<option value="${i}">${g}</option>`).join('')}</select>
  <label for="provider">Run the model</label>
  <select id="provider"><option value="local">On this device · free</option><option value="byok">OpenRouter · my API key</option></select>
- <p id="localNote">First use downloads FLAN-T5 and its software from Hugging Face and jsDelivr (about 100 MB). These services see your network address. Inference runs in your browser.</p>
+ <p id="localNote">First use downloads FLAN-T5 and its software from Hugging Face and jsDelivr (about 100 MB). These services see your network address. Your browser combines model scores with matching words.</p>
  <div id="byok" hidden><p>OpenRouter and a free model provider receive the selected goal, tool descriptions and public results. Keys go only to OpenRouter for this run. Availability varies.</p>
  <label for="apiKey">OpenRouter key</label><input type="password" id="apiKey" autocomplete="off" spellcheck="false" maxlength="250"></div>
  <button type="button" class="primary full" id="ask">Get suggestion</button>
@@ -57,7 +57,7 @@ export function attachAssistant(place,apply){
   status('Opening the reference runtime…')
   try{
    const {recommend}=await import('./agent.js')
-   const setting=await recommend({index:Number(el('goal').value),key,note,progress:status,consent,signal:AbortSignal.timeout(180000)})
+   const setting=await recommend({index:Number(el('goal').value),key,note,progress:status,consent,signal:AbortSignal.timeout(360000)})
    status(fields[setting][0]+'. '+fields[setting][1])
    el('accept').hidden=false
    el('accept').textContent=config.site==='passport'?'Preview this change':'Try this change'

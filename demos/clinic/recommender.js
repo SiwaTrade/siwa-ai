@@ -14,27 +14,36 @@ export const choices={
  reduced_motion:'Less movement and animation',
  high_contrast:'More contrast'
 }
-export function infer(index,note,signal){
- if(!Number.isInteger(index)||!goals[index])throw Error('Use a listed goal.')
+export function loadModel(note,signal){
+ signal.throwIfAborted()
  return new Promise((resolve,reject)=>{
   const worker=new Worker(new URL('./model-worker.js',import.meta.url),{type:'module'})
-  const finish=(error,result)=>{
+  let fail=reject
+  function close(){
    worker.terminate()
    signal.removeEventListener('abort',cancel)
-   if(error)reject(error)
-   else resolve(result)
   }
-  const cancel=()=>finish(Error('Stopped'))
+  function cancel(){close();fail(Error('Model load stopped.'))}
   signal.addEventListener('abort',cancel,{once:true})
-  worker.onerror=()=>finish(Error('Could not load the model worker.'))
+  worker.onerror=()=>{close();fail(Error('Could not load the model worker.'))}
   worker.onmessage=({data})=>{
    if(data.progress){note(data.progress);return}
-   if(!Object.hasOwn(choices,data.setting)||data.scores?.length!==6||!data.scores.every(Number.isFinite)){
-    finish(Error(data.error||'Model output unavailable.'));return
-   }
-   finish(null,data)
+   if(!data.ready){close();reject(Error(data.error||'Model load failed.'));return}
+   resolve({close,score(index){
+    signal.throwIfAborted()
+    return new Promise((done,rejectScore)=>{
+     fail=rejectScore
+     worker.onmessage=({data})=>{
+      if(!Object.hasOwn(choices,data.setting)||data.scores?.length!==6||!data.scores.every(Number.isFinite)){
+       rejectScore(Error(data.error||'Invalid model response.'));return
+      }
+      done(data)
+     }
+     worker.postMessage(index)
+    })
+   }})
   }
-  worker.postMessage(index)
+  worker.postMessage('load')
  })
 }
 export function readChoice(result){

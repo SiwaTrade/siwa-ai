@@ -1,0 +1,71 @@
+Browser test 2026-12-14T12:55:18.931Z | http://127.0.0.1:8410 | http://127.0.0.1:8411 | http://127.0.0.1:8412
+Distinct origins: 3
+Declined http://127.0.0.1:8411
+Approved subset http://127.0.0.1:8411 {"access_needs":{"text_scale":1.25,"large_targets":true}}
+Undo passed
+Declined http://127.0.0.1:8412
+Approved subset http://127.0.0.1:8412 {"access_needs":{"text_scale":1.25,"large_targets":true}}
+Undo passed
+Profile and consent path POST requests: 0
+http://127.0.0.1:8410
+Agent · access_guide
+Tool · website_list_supported_settings
+FLAN-T5 | decoder scores 0.048 / 0.298 / -0.277 / 0.216 / -0.208 / -0.175
+Word overlap | 0.667 / 0 / 0 / 0 / 0 / 0
+Tool · layout
+Agent · layout
+Suggested · large_targets
+Larger buttons. Give taps and clicks more room.
+http://127.0.0.1:8411
+Agent · clinic_guide
+Tool · website_list_supported_settings
+FLAN-T5 | decoder scores -0.91 / 0.669 / -0.216 / 0.108 / -0.319 / -0.138
+Word overlap | 0 / 1 / 0 / 0 / 0 / 0
+Tool · siwa_ai
+Agent · access_guide
+Tool · reader
+Agent · reader
+Suggested · plain_language
+Plain language. Use familiar words for complex labels.
+http://127.0.0.1:8412
+Agent · pharmacy_guide
+Tool · website_list_supported_settings
+FLAN-T5 | decoder scores 0.388 / -0.487 / 0.392 / 0.184 / -0.414 / -1.423
+Word overlap | 0 / 0 / 1 / 0 / 0 / 0
+Tool · siwa_ai
+Agent · access_guide
+Tool · layout
+Agent · layout
+Suggested · step_by_step
+One step at a time. Break longer forms into short steps.
+http://127.0.0.1:8410
+Agent · access_guide
+Tool · website_list_supported_settings
+FLAN-T5 | decoder scores -0.612 / 0.099 / -0.216 / 0.574 / -0.484 / 0.79
+Word overlap | 0 / 0 / 0 / 0.667 / 0 / 0
+Tool · layout
+Agent · layout
+Suggested · text_scale
+Text size. Choose a comfortable reading size.
+http://127.0.0.1:8410
+Agent · access_guide
+Tool · website_list_supported_settings
+FLAN-T5 | decoder scores -0.836 / -0.656 / 0.094 / -1.064 / 0.138 / -1.292
+Word overlap | 0 / 0 / 0 / 0 / 0.667 / 0
+Tool · layout
+Agent · layout
+Suggested · reduced_motion
+Reduce motion. Limit transitions and animation.
+http://127.0.0.1:8410
+Agent · access_guide
+Tool · website_list_supported_settings
+FLAN-T5 | decoder scores -1.779 / -0.187 / 0.071 / 0.062 / -0.633 / 0.12
+Word overlap | 0 / 0 / 0 / 0.333 / 0 / 1
+Tool · layout
+Agent · layout
+Suggested · high_contrast
+High contrast. Make text and borders stand out.
+Expected large_targets, plain_language, step_by_step, text_scale, reduced_motion, high_contrast
+Observed large_targets, plain_language, step_by_step, text_scale, reduced_motion, high_contrast
+PASS | actual on-device model, read tool, delegation and visitor acceptance
+Run https://github.com/SiwaTrade/siwa-ai/actions/runs/49291048358
