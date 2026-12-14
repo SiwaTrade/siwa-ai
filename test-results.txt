@@ -1,0 +1,32 @@
+passport http://127.0.0.1:18410
+clinic http://127.0.0.1:18411
+pharmacy http://127.0.0.1:18412
+Γ£ö empty permission list blocks all context (3.35ms)
+Γ£ö medical data, injected nested strings and invalid values are discarded (0.5799ms)
+Γ£ö share only the selected fields (0.1995ms)
+Γ£ö reject inherited properties (0.2005ms)
+Γ£ö require correct window, origin, type and request ID (1.6305ms)
+Γ£ö unknown rewrite cannot change a medical or numerical instruction (0.2877ms)
+Γ£ö malformed graphs fail before execution (15.6996ms)
+Γ£ö display actions reject unknown fields, invalid values and unsupported commands (1.0167ms)
+Γ£ö passport public manifest, network and links return CORS (95.9367ms)
+Γ£ö clinic public manifest, network and links return CORS (29.2046ms)
+Γ£ö pharmacy public manifest, network and links return CORS (30.5145ms)
+Γ£ö local phrase service rejects an untrusted origin (4.8071ms)
+clinic simulated decision bodies [{"type":"decision","approved":false},{"type":"decision","approved":true,"access_needs":{"text_scale":1.5,"large_targets":true}}]
+GET http://127.0.0.1:18411/agent-manifest.json | http://127.0.0.1:18411/links.json | http://127.0.0.1:18411/clinic.network.json | http://127.0.0.1:18410/agent-manifest.json | http://127.0.0.1:18410/siwa_ai.network.json
+Received approved display fields / Validated clinic.network.json / Ran clinic_guide / Validated siwa_ai.network.json / Ran access_guide / Ran layout / Ran reader
+Γ£ö clinic simulated browser windows + real HTTP graph + deny and approve (58.992ms)
+pharmacy simulated decision bodies [{"type":"decision","approved":false},{"type":"decision","approved":true,"access_needs":{"text_scale":1.5,"large_targets":true}}]
+GET http://127.0.0.1:18412/agent-manifest.json | http://127.0.0.1:18412/links.json | http://127.0.0.1:18412/pharmacy.network.json | http://127.0.0.1:18410/agent-manifest.json | http://127.0.0.1:18410/siwa_ai.network.json
+Received approved display fields / Validated pharmacy.network.json / Ran pharmacy_guide / Validated siwa_ai.network.json / Ran access_guide / Ran layout / Ran reader
+Γ£ö pharmacy simulated browser windows + real HTTP graph + deny and approve (47.4009ms)
+Γ£ö approved local phrase call returns only reviewed wording (9.8926ms)
+Γä╣ tests 15
+Γä╣ suites 0
+Γä╣ pass 15
+Γä╣ fail 0
+Γä╣ cancelled 0
+Γä╣ skipped 0
+Γä╣ todo 0
+Γä╣ duration_ms 2166.4283

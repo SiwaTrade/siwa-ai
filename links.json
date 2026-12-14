@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "networks": {
+    "siwa_ai": {},
+    "clinic": {
+      "siwa_ai": "siwa_ai"
+    },
+    "pharmacy": {
+      "siwa_ai": "siwa_ai"
+    }
+  }
+}
