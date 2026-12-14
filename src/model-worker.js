@@ -16,7 +16,7 @@ async function init(){
 // of the public settings is never exposed to the model. Use log P(yes)/P(no).
 async function score(goal){
  const options=Object.entries(choices)
- const prompts=options.map(([,setting])=>'A user says: "'+goal+'"\nDoes the user want '+setting+'? Answer yes or no.')
+ const prompts=options.map(([,setting])=>'Sentence 1: '+goal+'\nSentence 2: I want '+setting.toLowerCase()+'.\nDo these two sentences have the same meaning?\nOPTIONS:\n- yes\n- no')
  const inputs=tokenizer(prompts,{padding:true,truncation:true})
  const [yes,no]=['yes','no'].map(w=>tokenizer.encode(w,{add_special_tokens:false})[0])
  if(yes===no)throw Error('Invalid answer tokens')
