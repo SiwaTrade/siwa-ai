@@ -210,7 +210,8 @@ function partner(){
     if(!plan){events('Declined · no settings shared');$('#info').textContent='Request declined. No changes made.';return}
     received=plan;sdk.dispatch('apply',plan);$('#hint').innerHTML='';$('#undo').hidden=false
     $('#info').textContent='Your selected preferences are active.'
-    $('#summary').textContent=Object.keys(plan).length+' preferences received on the last approval.'
+    const count=Object.keys(plan).length
+    $('#summary').textContent=count+(count===1?' preference':' preferences')+' received on the last approval.'
     $('#stage').focus()
    }catch(err){$('#info').textContent='Connection stopped. '+err.message}
    finally{pending=false;$('#connect').disabled=false}

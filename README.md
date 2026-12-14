@@ -45,7 +45,7 @@ The public manifest supplies reference model hints for compatible callers. The l
 
 Run `node --test --test-reporter=spec test/policy.test.js`. Test ports 18410 through 18412 are opened only for the tests. Read test-results.txt for captured output. The browser windows in these tests are doubles. The HTTP listeners and requests are real. See REVIEW.md for manual checks.
 
-For static hosting, run `node build.js --https https://passport.example.org https://clinic.example.org https://pharmacy.example.org` with real distinct HTTPS origins in that order. Deploy each corresponding folder in release/ to the root of its own origin. Configure actual response headers to match _headers and verify CORS. Avoid headers that sever window.opener between the partner and passport. Static builds use the glossary without the optional local model. Generate the single-origin preview with `node build.js --preview ./preview`.
+For static hosting, run `node build.js --https https://passport.example.org https://clinic.example.org https://pharmacy.example.org` with real distinct HTTPS origins in that order. Deploy each corresponding folder in release/ to the root of its own origin. Configure actual response headers to match _headers and verify CORS. Avoid headers that sever window.opener between the partner and passport. Static builds use the glossary without the optional local model. Generate the single-origin preview with `node build.js --preview ./preview https://siwatrade.github.io/siwa-ai/`.
 
 ## Accessibility position
 

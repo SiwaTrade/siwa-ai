@@ -3,10 +3,10 @@
   "networks": {
     "siwa_ai": {},
     "clinic": {
-      "siwa_ai": "siwa_ai"
+      "siwa_ai": "https://siwatrade.github.io/siwa-ai/siwa_ai"
     },
     "pharmacy": {
-      "siwa_ai": "siwa_ai"
+      "siwa_ai": "https://siwatrade.github.io/siwa-ai/siwa_ai"
     }
   }
 }

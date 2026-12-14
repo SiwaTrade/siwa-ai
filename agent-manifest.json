@@ -33,7 +33,9 @@
     "mode": "closed",
     "deny_origins": []
   },
-  "allowed_peers": [],
+  "allowed_peers": [
+    "https://siwatrade.github.io"
+  ],
   "llm_router": {
     "base_url": "https://api.otari.ai/api/v1",
     "byok_router": "https://api.otari.ai/api/v1",

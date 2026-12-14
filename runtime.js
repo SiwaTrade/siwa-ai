@@ -21,7 +21,7 @@ export function validate(graph,entry,peer){
 }
 export async function run(site,settings,log=()=>{}){
  const passport=config.preview?location.origin:config.hosts.passport
- const peer=config.preview?'siwa_ai':passport+'/siwa_ai'
+ const peer=config.preview?(config.publicBase||'')+'siwa_ai':passport+'/siwa_ai'
  const deadline=AbortSignal.timeout(7000)
  let calls=0,requests=0
  async function get(origin,path){
