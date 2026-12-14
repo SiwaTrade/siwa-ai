@@ -1,8 +1,20 @@
+import {safeName} from './runtime/runner.js'
 import {Engine} from './runtime/engine.js'
 import {config} from './config.js'
 import {goals,loadModel,readChoice} from './recommender.js'
 
 const router='https://openrouter.ai/api/v1'
+const localRouter='browser://siwa-local'
+const localModel='Xenova/flan-t5-small'
+const peerTool=safeName(new URL(config.hosts.passport+'/siwa_ai').pathname)
+export function routeFor(provider='byok',key=''){
+ if(provider==='byok'){
+  if(!/^sk-or-[\w-]{12,250}$/.test(key))throw Error('OpenRouter setup required. Enter a valid OpenRouter key or explicitly choose On this device.')
+  return {router,model:'openrouter/free'}
+ }
+ if(provider!=='local'||key)throw Error('Select an inference provider. Never pass a key to the local classifier.')
+ return {router:localRouter,model:localModel}
+}
 const readTool='website_list_supported_settings'
 const stop=()=>{throw Error('No verified suggestion. No settings changed.')}
 function call(name,args){
@@ -26,19 +38,20 @@ export function localChat({messages,tools,onContentDelta},prediction,goal){
   try{answer=JSON.parse(answer)}catch{}
   if(readChoice(answer?.text??answer)!==prediction.setting)stop()
  }else{
-  const target=offered.has('siwa_ai')?'siwa_ai':prediction.setting==='plain_language'?'reader':'layout'
+  const target=offered.has(peerTool)?peerTool:prediction.setting==='plain_language'?'reader':'layout'
   if(offered.has(target))return call(target,{request:goal})
-  if(offered.has('reader')||offered.has('layout')||offered.has('siwa_ai'))stop()
+  if(offered.has('reader')||offered.has('layout')||offered.has(peerTool))stop()
  }
  onContentDelta?.(prediction.setting)
  return {content:prediction.setting,finishReason:'stop',toolCalls:[]}
 }
-class BrowserEngine extends Engine{
+// Only constructed for an explicit local choice. The OpenRouter path uses Engine directly.
+class ClassifierEngine extends Engine{
  async _compile(...args){
   const compiled=await super._compile(...args)
-  if(compiled.llm.mock||compiled.llm.baseUrl!==router)stop()
-  if(!this.byokKey){
-   compiled.llm.chat=async input=>{
+  if(this.byokKey||compiled.llm.mock||compiled.llm.baseUrl!==localRouter)stop()
+  const chat=async input=>{
+    if(input.model!==localModel)stop()
     const span=this.trace.start('model_call',{parent:input.parentSpan,model:'Xenova/flan-t5-small',mock:false})
     try{
      if(!this.prediction&&!input.tools.some(t=>t.function.name===readTool&&!input.messages.some(m=>m.name===readTool))){
@@ -48,16 +61,20 @@ class BrowserEngine extends Engine{
      this.trace.end(span,{choice:this.prediction?.setting})
      return answer
     }catch(e){this.trace.fail(span,e);throw e}
-   }
   }
-  return compiled
+  return {...compiled,llm:{baseUrl:localRouter,mock:false,publisherFunded:false,chat}}
  }
 }
-export async function recommend({index,key='',note,progress,consent,signal}){
+export async function recommend({index,provider='byok',key='',note,progress,consent,signal}){
  const goal=goals[index]
- if(!goal||!Number.isInteger(index)||key&&(!/^sk-or-[\w-]{12,250}$/.test(key)))throw Error('Check the selected goal or OpenRouter key.')
- const engine=new BrowserEngine({originUrl:config.hosts[config.site],byokKey:key,routerOverride:router,
+ if(!goal||!Number.isInteger(index))throw Error('Choose a public goal.')
+ const route=routeFor(provider,key)
+ const local=provider==='local'
+ const Runtime=local?ClassifierEngine:Engine
+ const engine=new Runtime({originUrl:config.hosts[config.site],byokKey:key,routerOverride:route.router,
   sandboxWorkerUrl:new URL('./runtime/sandbox-worker.js',import.meta.url).href})
+ note('Selected router | '+route.router+' | '+route.model)
+ engine.trace.note('inference_selection',{router:route.router,model:route.model,provider})
  engine.goal=goal
  let denied=false
  engine.onConsent=async info=>{
@@ -75,7 +92,11 @@ export async function recommend({index,key='',note,progress,consent,signal}){
  engine.onAnswerDelta=()=>progress('Received '+(++tokens)+' response chunks')
  try{
   await engine.loadTop()
-  if(!key){
+  if(engine.top.llm.baseUrl!==route.router||engine.top.llm.mock)stop()
+  if(!local&&engine.callerModel()!==route.model)stop()
+  if(local){
+   // The chosen browser model is inherited by all peer sessions in this turn.
+   engine.modelOverride=route.model
    progress('Loading the on-device model…')
    model=await loadModel(progress,signal)
    engine.predict=async()=>{
