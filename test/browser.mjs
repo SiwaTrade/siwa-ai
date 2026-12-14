@@ -36,6 +36,7 @@ try{
    const popup=context.waitForEvent('page')
    await page.click('#review')
    const child=await popup
+   await child.waitForSelector('#deny')
    assert.equal(new URL(child.url()).origin,new URL(passport).origin)
    if(approve){
     await child.uncheck('input[value="plain_language"]')
