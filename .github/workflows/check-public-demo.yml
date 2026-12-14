@@ -5,29 +5,38 @@ on:
     branches: [main]
     paths: ['.github/workflows/check-public-demo.yml']
 permissions:
-  contents: read
+  contents: write
 jobs:
   interoperability:
+    if: github.repository == 'SiwaTrade/siwa-ai' && github.ref == 'refs/heads/main' && github.actor == 'SiwaTrade'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 6
     steps:
-      - name: Get pinned Cognizant tools
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
         with:
           repository: cognizant-ai-labs/agentic-web
           ref: bbd9712293abd9cb47142a9da3a5a60f4d977c56
+          path: official
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '22'
-      - name: Check all three public network URLs and CORS
+          package-manager-cache: false
+      - name: Check all three HTTPS networks with the pinned official script
+        env:
+          SIWA_CHECKER: official/skills/agentify-website/scripts/check_partner.mjs
+        run: node check-live.mjs https://siwatrade.github.io/siwa-ai
+      - name: Archive UTF-8 output even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-checks
+          path: pages-results.txt
+      - name: Publish only the checked report on success
         run: |
-          base=https://siwatrade.github.io/siwa-ai
-          checker=skills/agentify-website/scripts/check_partner.mjs
-          sha256sum "$checker"
-          status=0
-          for network in siwa_ai clinic pharmacy; do
-            echo "Checking $base/$network"
-            node "$checker" "$base/$network" || status=1
-          done
-          exit "$status"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- pages-results.txt
+          git commit -m 'Publish UTF-8 results for three HTTPS networks on one Pages origin'
+          git push origin HEAD:main
