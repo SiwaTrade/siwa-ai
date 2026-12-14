@@ -12,26 +12,26 @@ async function init(){
  tokenizer=await tf.AutoTokenizer.from_pretrained(id,{progress_callback})
  model=await tf.AutoModelForSeq2SeqLM.from_pretrained(id,{dtype:'q8',device:'wasm',progress_callback})
 }
-// Verbalizers avoid a positional bias toward option 1. No goal-to-label lookup.
-// Read the first decoder logits before greedy selection. Never invent a fallback key.
+// Rank independently. Each candidate gets the same yes/no question. The order
+// of the public settings is never exposed to the model. Use log P(yes)/P(no).
 async function score(goal){
  const options=Object.entries(choices)
- const labels=['buttons','words','steps','text','movement','contrast']
- const prompt='Question: '+goal+' What should change?\nOPTIONS:\n'+labels.map(w=>'- '+w).join('\n')+'\nAnswer:'
- const inputs=tokenizer(prompt)
- const ids=labels.map(w=>tokenizer.encode(w,{add_special_tokens:false})[0])
- if(new Set(ids).size!==options.length)throw Error('tokenizer')
+ const prompts=options.map(([,setting])=>'A user says: "'+goal+'"\nDoes the user want '+setting+'? Answer yes or no.')
+ const inputs=tokenizer(prompts,{padding:true,truncation:true})
+ const [yes,no]=['yes','no'].map(w=>tokenizer.encode(w,{add_special_tokens:false})[0])
+ if(yes===no)throw Error('Invalid answer tokens')
  let scores
  class Capture extends tf.LogitsProcessor{
   _call(_,logits){
-   scores=ids.map(id=>logits.data[id])
+   const width=logits.dims.at(-1)
+   scores=options.map((_,i)=>logits.data[i*width+yes]-logits.data[i*width+no])
    return logits
   }
  }
  const processors=new tf.LogitsProcessorList()
  processors.push(new Capture())
  await model.generate({...inputs,max_new_tokens:1,do_sample:false,logits_processor:processors})
- if(!scores?.every(Number.isFinite))throw Error('scores')
+ if(!scores?.every(Number.isFinite))throw Error('Invalid decoder scores')
  const best=scores.indexOf(Math.max(...scores))
  return {setting:options[best][0],scores:scores.map(n=>Number(n.toFixed(3)))}
 }
