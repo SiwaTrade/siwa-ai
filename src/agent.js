@@ -1,6 +1,6 @@
 import {Engine} from './runtime/engine.js'
 import {config} from './config.js'
-import {goals,infer,readChoice} from './recommender.js'
+import {goals,loadModel,readChoice} from './recommender.js'
 
 const router='https://openrouter.ai/api/v1'
 const readTool='website_list_supported_settings'
@@ -71,14 +71,15 @@ export async function recommend({index,key='',note,progress,consent,signal}){
   if(e.phase==='start'&&e.kind==='model_call'&&key)note('Streaming · '+e.model)
   if(e.phase==='end'&&e.status==='error')note('Failed · '+e.kind)
  })
- let tokens=0
+ let tokens=0,model
  engine.onAnswerDelta=()=>progress('Received '+(++tokens)+' response chunks')
  try{
   await engine.loadTop()
   if(!key){
    progress('Loading the on-device model…')
+   model=await loadModel(progress,signal)
    engine.predict=async()=>{
-    const prediction=await infer(index,progress,signal)
+    const prediction=await model.score(index)
     note('FLAN-T5 | decoder scores '+prediction.scores.join(' / '))
     return prediction
    }
@@ -93,6 +94,7 @@ export async function recommend({index,key='',note,progress,consent,signal}){
   note('Suggested · '+result)
   return result
  }finally{
+  model?.close()
   engine.resetHistory()
   engine.byokKey=''
   if(engine.top?.llm)engine.top.llm.apiKey=''

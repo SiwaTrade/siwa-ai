@@ -12,13 +12,14 @@ async function init(){
  tokenizer=await tf.AutoTokenizer.from_pretrained(id,{progress_callback})
  model=await tf.AutoModelForSeq2SeqLM.from_pretrained(id,{dtype:'q8',device:'wasm',progress_callback})
 }
-// One-token constrained decoding. The key must refer to an actual site setting.
+// Verbalizers avoid a positional bias toward option 1. No goal-to-label lookup.
 // Read the first decoder logits before greedy selection. Never invent a fallback key.
 async function score(goal){
  const options=Object.entries(choices)
- const prompt=goal+'\nWhich option would help the user most?\n'+options.map(([,d],i)=>(i+1)+'. '+d).join('\n')+'\nAnswer with the number.'
+ const labels=['buttons','words','steps','text','movement','contrast']
+ const prompt='Question: '+goal+' What should change?\nOPTIONS:\n'+labels.map(w=>'- '+w).join('\n')+'\nAnswer:'
  const inputs=tokenizer(prompt)
- const ids=options.map((_,i)=>tokenizer.encode(String(i+1),{add_special_tokens:false})[0])
+ const ids=labels.map(w=>tokenizer.encode(w,{add_special_tokens:false})[0])
  if(new Set(ids).size!==options.length)throw Error('tokenizer')
  let scores
  class Capture extends tf.LogitsProcessor{
@@ -36,6 +37,7 @@ async function score(goal){
 }
 self.onmessage=async({data})=>{
  try{
+  if(data==='load'){await init();postMessage({ready:true});return}
   if(!Number.isInteger(data)||!goals[data])throw Error('goal')
   if(!model)await init()
   postMessage(await score(goals[data]))
