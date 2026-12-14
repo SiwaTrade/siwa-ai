@@ -18,7 +18,9 @@ let browser
 try{
  assert.equal(urls.length,3)
  record('Browser test '+new Date().toISOString()+' | '+urls.join(' | '))
- record('Distinct origins: '+new Set(urls.map(u=>new URL(u).origin)).size)
+ const distinct=new Set(urls.map(u=>new URL(u).origin)).size
+ record('Distinct origins: '+distinct)
+ assert.equal(distinct,3,'This test requires three independent browser origins.')
  browser=await chromium.launch({channel:'chrome',headless:true})
  const context=await browser.newContext()
  const page=await context.newPage()
@@ -29,8 +31,24 @@ try{
  await page.goto(passport+'/')
  await page.click('#save')
  await page.getByText('Saved on this device',{exact:true}).waitFor()
+ const stored=()=>page.evaluate(()=>localStorage.getItem('siwa.passport.v1')!==null)
+ assert.equal(await stored(),true)
+ record('PASS | passport is stored on the passport origin')
  for(const site of [clinic,pharmacy]){
   await page.goto(site+'/')
+  assert.equal(await stored(),false)
+  record('PASS | no saved passport in storage at '+site)
+  // Observe the real decision envelope in a fresh browser with synthetic settings.
+  // Never write its one-time request ID to disk.
+  await page.evaluate(origin=>{
+   window.testDecisions=[]
+   window.addEventListener('message',e=>{
+    if(e.origin===origin&&e.data?.type==='decision'){
+     const {id,...decision}=e.data
+     window.testDecisions.push(decision)
+    }
+   })
+  },new URL(passport).origin)
   for(const approve of [false,true]){
    await page.click('#connect')
    const popup=context.waitForEvent('page')
@@ -45,6 +63,12 @@ try{
     await page.click('#inspect')
     const body=JSON.parse(await page.locator('#payload').innerText())
     assert.deepEqual(body,{access_needs:{text_scale:1.25,large_targets:true}})
+    assert.deepEqual(await page.evaluate(()=>window.testDecisions),[
+     {type:'decision',approved:false},
+     {type:'decision',approved:true,...body}
+    ])
+    assert.equal(await stored(),false)
+    record('PASS | decision received from passport matches inspector exactly, unchecked field omitted')
     record('Approved subset '+site+' '+JSON.stringify(body))
     await page.click('#close')
     await page.click('#undo')
@@ -53,7 +77,9 @@ try{
    }else{
     await child.click('#deny')
     await page.getByText('Request declined. No changes made.').waitFor()
-    record('Declined '+site)
+    assert.deepEqual(await page.evaluate(()=>window.testDecisions),[{type:'decision',approved:false}])
+    assert.equal(await page.isVisible('#undo'),false)
+    record('Declined without display fields '+site)
    }
   }
  }
@@ -107,9 +133,11 @@ try{
   await page.selectOption('#provider','local')
   await page.selectOption('#goal',String(index))
   await page.click('#ask')
-  if(site!==passport&&new URL(passport).origin!==new URL(site).origin){
+  if(site!==passport){
    await page.locator('dialog[open] .primary').or(page.locator('#ask:enabled')).first().waitFor({timeout:190000})
-   if(await page.locator('dialog[open] .primary').count())await page.click('dialog[open] .primary')
+   assert.equal(await page.locator('dialog[open] .primary').count(),1,'Peer consent required')
+   record('PASS | peer permission displayed on '+site)
+   await page.click('dialog[open] .primary')
   }
   await page.waitForSelector('#ask:enabled',{timeout:190000})
   const activity=await page.locator('#activity').textContent()
