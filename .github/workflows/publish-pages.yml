@@ -1,0 +1,54 @@
+name: Publish tested Pages build
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-pages.yml']
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Require all six goals and test browser consent
+        run: |
+          node evidence.mjs
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
+          node test/browser.mjs
+          echo "Run https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >> browser-results.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-browser-results
+          path: browser-results.txt
+  publish:
+    needs: quality
+    if: github.repository == 'SiwaTrade/siwa-ai' && github.ref == 'refs/heads/main' && github.actor == 'SiwaTrade'
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-browser-results
+          path: reports
+      - name: Rebuild Pages from tracked sources
+        run: |
+          node build.js --pages
+          cp -R pages/. .
+          cp reports/browser-results.txt browser-results.txt
+          git add -- .nojekyll .well-known bridge runtime demos _headers *.json *.hocon *.js index.html mark.svg style.css browser-results.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Publish tested Pages build and six-goal browser evidence'
+          git push origin HEAD:main
