@@ -156,3 +156,23 @@ test('public site action reveals only names of supported settings',async()=>{
  assert.equal(action.effect,'read')
  assert.deepEqual(action.execute(),{supported:Object.keys(initial)})
 })
+
+test('no provider selection means OpenRouter and a missing key stops before inference',async()=>{
+ const {routeFor,recommend}=await import('../test-dist/passport/agent.js')
+ assert.throws(()=>routeFor(),/setup required/)
+ assert.throws(()=>routeFor('byok','demo'),/setup required/)
+ await assert.rejects(recommend({index:0}),/setup required/)
+ assert.throws(()=>routeFor('local','secret'))
+ assert.throws(()=>routeFor('other'))
+ assert.deepEqual(routeFor('local'),{router:'browser://siwa-local',model:'Xenova/flan-t5-small'})
+})
+test('bridge offers public setting names only, no profile or writable action',async()=>{
+ const {registerActions}=await import('../test-dist/passport/bridge/bridge-actions.js')
+ const list=[]
+ registerActions({register:def=>list.push(def)})
+ assert.equal(list.length,1)
+ assert.equal(list[0].availability,'bridge')
+ assert.equal(list[0].effect,'read')
+ assert.equal(list[0].name,'list_supported_settings')
+ assert.deepEqual(list[0].execute(),{supported:Object.keys(initial)})
+})

@@ -59,11 +59,52 @@ try{
  }
  assert.deepEqual(posts,[])
  record('Profile and consent path POST requests: 0')
+ await page.goto(passport+'/')
+ await page.click('.assistant > summary')
+ assert.equal(await page.inputValue('#provider'),'byok')
+ const traffic=[]
+ const observe=req=>traffic.push(new URL(req.url()).origin)
+ context.on('request',observe)
+ await page.click('#ask')
+ assert.match(await page.locator('#response').innerText(),/OpenRouter setup required/)
+ assert.deepEqual(traffic,[])
+ assert.equal(await page.isVisible('#accept'),false)
+ record('PASS | missing default key blocked before requests, no local fallback')
+ context.off('request',observe)
+ // No real key. Intercept a deliberately rejected request before it leaves Chrome.
+ const synthetic='sk-or-'+crypto.randomUUID()
+ const api='https://openrouter.ai/api/v1/chat/completions'
+ let calls=0
+ await context.route(api,async route=>{
+  const req=route.request()
+  if(req.method()==='POST'){
+   const payload=req.postDataJSON()
+   assert.equal(payload.model,'openrouter/free')
+   assert.equal(payload.stream,true)
+   assert.equal(req.headers().authorization,'Bearer '+synthetic)
+   assert(!req.postData().includes(synthetic))
+   calls++
+  }
+  await route.fulfill({status:401,contentType:'application/json',body:'{}'})
+ })
+ await page.fill('#apiKey',synthetic)
+ await page.click('#ask')
+ await page.waitForSelector('#ask:enabled')
+ assert.equal(calls,1)
+ assert.equal(await page.inputValue('#apiKey'),'')
+ assert.equal(await page.isVisible('#accept'),false)
+ const activity=await page.locator('#activity').textContent()
+ assert.doesNotMatch(activity,/FLAN-T5|browser:\/\/|sk-or-/)
+ assert.match(activity,/https:\/\/openrouter.ai/)
+ assert.equal(await page.evaluate(key=>[localStorage,sessionStorage].some(store=>Object.values(store).some(v=>v.includes(key))),synthetic),false)
+ record('PASS | synthetic BYOK request intercepted with HTTP 401, no local fallback, no key in visible trace or web storage. Not a live provider call.')
+ await context.unroute(api)
  const expected=['large_targets','plain_language','step_by_step','text_scale','reduced_motion','high_contrast']
  const outcomes=[]
  for(const [site,index] of [[passport,0],[clinic,1],[pharmacy,2],[passport,3],[passport,4],[passport,5]]){
   await page.goto(site+'/')
   await page.click('.assistant > summary')
+  await page.selectOption('#provider','local')
   await page.selectOption('#goal',String(index))
   await page.click('#ask')
   if(site!==passport&&new URL(passport).origin!==new URL(site).origin){
@@ -73,8 +114,13 @@ try{
   await page.waitForSelector('#ask:enabled',{timeout:190000})
   const activity=await page.locator('#activity').textContent()
   record(site+'\n'+activity+await page.locator('#response').textContent())
+  assert.ok(activity.includes('Selected router | browser://siwa-local | Xenova/flan-t5-small'))
   assert.match(activity,/FLAN-T5 .*decoder scores/)
   assert.match(activity,/website_list_supported_settings/)
+  if(site!==passport){
+   assert.equal(activity.match(/Tool .*website_list_supported_settings/g)?.length,2)
+   record('PASS | both caller and peer executed public metadata reads')
+  }
   assert.match(activity,/Agent .*access_guide/)
   assert.match(activity,/Agent .* (reader|layout)/)
   assert.equal(await page.isVisible('#accept'),true)
