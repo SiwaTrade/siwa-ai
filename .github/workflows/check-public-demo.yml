@@ -1,0 +1,33 @@
+name: Check published Siwa AI networks
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/check-public-demo.yml']
+permissions:
+  contents: read
+jobs:
+  interoperability:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Get pinned Cognizant tools
+        uses: actions/checkout@v4
+        with:
+          repository: cognizant-ai-labs/agentic-web
+          ref: bbd9712293abd9cb47142a9da3a5a60f4d977c56
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check all three public network URLs and CORS
+        run: |
+          base=https://siwatrade.github.io/siwa-ai
+          checker=skills/agentify-website/scripts/check_partner.mjs
+          sha256sum "$checker"
+          status=0
+          for network in siwa_ai clinic pharmacy; do
+            echo "Checking $base/$network"
+            node "$checker" "$base/$network" || status=1
+          done
+          exit "$status"
