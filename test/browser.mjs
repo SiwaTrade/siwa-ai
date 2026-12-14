@@ -48,7 +48,7 @@ try{
     record('Approved subset '+site+' '+JSON.stringify(body))
     await page.click('#close')
     await page.click('#undo')
-    await page.waitForSelector('#undo:hidden')
+    await page.waitForSelector('#undo',{state:'hidden'})
     record('Undo passed')
    }else{
     await child.click('#deny')
