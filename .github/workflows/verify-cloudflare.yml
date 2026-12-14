@@ -1,0 +1,74 @@
+name: Verify three public origins
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/verify-cloudflare.yml']
+permissions:
+  contents: read
+env:
+  PASSPORT: https://siwa-efcs-passport.pages.dev
+  CLINIC: https://siwa-efcs-clinic.pages.dev
+  PHARMACY: https://siwa-efcs-pharmacy.pages.dev
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: cognizant-ai-labs/agentic-web
+          ref: bbd9712293abd9cb47142a9da3a5a60f4d977c56
+          path: official
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Check published networks and CORS both ways
+        env:
+          SIWA_CHECKER: official/skills/agentify-website/scripts/check_partner.mjs
+        run: |
+          node check-live.mjs "$PASSPORT" "$CLINIC" "$PHARMACY"
+          echo "Additional check from pharmacy to passport --origin $PHARMACY" | tee -a live-results.txt
+          set -o pipefail
+          node "$SIWA_CHECKER" "$PASSPORT/siwa_ai" --origin "$PHARMACY" 2>&1 | tee -a live-results.txt
+          echo 'Additional check exit code 0' >> live-results.txt
+      - name: Verify live consent, storage, agent and model in Chrome
+        if: always()
+        run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
+          node test/browser.mjs "$PASSPORT" "$CLINIC" "$PHARMACY"
+          echo "Run https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >> browser-results.txt
+          cp browser-results.txt live-browser-results.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cloudflare-evidence
+          path: |
+            live-results.txt
+            live-browser-results.txt
+  reports:
+    needs: verify
+    if: github.repository == 'SiwaTrade/siwa-ai' && github.ref == 'refs/heads/main' && github.actor == 'SiwaTrade'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v4
+        with:
+          name: cloudflare-evidence
+          path: reports
+      - name: Publish the two verified UTF-8 logs only
+        run: |
+          cp reports/live-results.txt reports/live-browser-results.txt .
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- live-results.txt live-browser-results.txt
+          git commit -m 'Publish Cognizant and Chrome evidence for three public origins'
+          git push origin HEAD:main
