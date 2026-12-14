@@ -1,0 +1,32 @@
+name: Publish verified source tree
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-verified-source.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'SiwaTrade/siwa-ai' && github.actor == 'SiwaTrade' && github.event.before == '62953ff886a299d9bbe9ff734c16328092ce6cc2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - name: Verify the fixed archive, test, and publish ordinary source files
+        run: |
+          set -eu
+          echo '02070a9241ca3c80b1ce6c9d8744943c2782e376c2cc716690bf23d87d0f17b3  Siwa-AI-Source.zip' | sha256sum -c -
+          mkdir "$RUNNER_TEMP/import"
+          unzip -q Siwa-AI-Source.zip -d "$RUNNER_TEMP/import"
+          cp -R "$RUNNER_TEMP/import/." .
+          node --version
+          node --test test/policy.test.js
+          node build.js --pages
+          git rm --ignore-unmatch -- Siwa-AI-Source.zip runtime.js clinic.network.json pharmacy.network.json
+          cp -R pages/. .
+          git add -- .gitignore README.md REVIEW.md START-SIWA.cmd build.js check-cognizant.mjs check-live.mjs evidence.mjs package.json server.js src test vendor test-results.txt cognizant-results.txt
+          git add -- .nojekyll .well-known bridge runtime demos _headers *.json *.hocon *.js index.html mark.svg style.css
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Publish source folders, Cognizant runtime, optional local inference and BYOK'
+          git push origin HEAD:main
