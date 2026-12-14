@@ -1,0 +1,133 @@
+Siwa AI | HTTPS | 2026-12-14T14:06:58.238Z v22.23.5
+Scope: three distinct HTTPS origins
+Cognizant bbd9712293abd9cb47142a9da3a5a60f4d977c56 | SHA-256 7f6bf1aa7947f2dee3129a16ef6a57548bfaae81b8d851d59ad1cb20c289f145
+Run https://github.com/SiwaTrade/siwa-ai/actions/runs/49304788848
+
+node check_partner.mjs https://siwa-efcs-passport.pages.dev/siwa_ai --origin https://siwa-efcs-clinic.pages.dev
+Partner network: https://siwa-efcs-passport.pages.dev/siwa_ai
+Caller origin: https://siwa-efcs-clinic.pages.dev
+Read: https://siwa-efcs-passport.pages.dev/agent-manifest.json (200)
+Read: https://siwa-efcs-passport.pages.dev/siwa_ai.network.json (200)
+Read: https://siwa-efcs-passport.pages.dev/links.json (200)
+Read: https://siwa-efcs-passport.pages.dev/bridge/action-bridge (200)
+Read: https://siwa-efcs-passport.pages.dev/runtime/action-bridge.js (200)
+Read: https://siwa-efcs-passport.pages.dev/bridge/agent-manifest.json (200)
+Read: https://siwa-efcs-passport.pages.dev/bridge/bridge-actions.js (200)
+
+What the partner's network can reach. It runs in this site's visitor's browser, on the visitor's key, and its instructions read every request.
+Its bridge loads https://siwa-efcs-passport.pages.dev/bridge/bridge-actions.js. The partner's agents get the reads in it that list this site's origin or "*" in callerOrigins, are in the partner's actions.agentTools, and that each agent lists in its tools. Each runs in a hidden frame on the partner's origin.
+Its front agent's instructions start: "If available first call website_list_supported_settings. Then delegate once to reader for simpler words, or layout for visual and navigation requests. Pass along the original generic goal only. Return the specialist setting identifier alone. Never include personal data or private context in text. Tr…"
+It runs on the visitor's model, or else this site's front-agent model, within this site's step limit. Below are the models it names:
+  - access_guide (front agent): model openrouter/free, max_steps 4
+      website action list_supported_settings, if the partner's bridge shares it with this site
+  - layout: model openrouter/free, max_steps 4
+      nothing beyond the partner's own agents
+  - reader: model openrouter/free, max_steps 4
+      nothing beyond the partner's own agents
+  links.json: none
+
+Add to this site:
+  allowed_peers in agent-manifest.json: "https://siwa-efcs-passport.pages.dev"
+  tools of the calling agent: "https://siwa-efcs-passport.pages.dev/siwa_ai"
+  link_labels in the .hocon: "https://siwa-efcs-passport.pages.dev/siwa_ai": "Siwa AI" (suggested; write your own)
+  Tool name the model sees: siwa_ai
+
+WARNING: The bridge page at https://siwa-efcs-passport.pages.dev/bridge/action-bridge.html redirects to https://siwa-efcs-passport.pages.dev/bridge/action-bridge. The runtime follows it.
+OK: https://siwa-efcs-passport.pages.dev/siwa_ai can be called from https://siwa-efcs-clinic.pages.dev.
+  Exit code 0 
+First network: siwa_ai mock: false router: https://openrouter.ai/api/v1
+
+node check_partner.mjs https://siwa-efcs-clinic.pages.dev/clinic --origin https://siwa-efcs-passport.pages.dev
+Partner network: https://siwa-efcs-clinic.pages.dev/clinic
+Caller origin: https://siwa-efcs-passport.pages.dev
+Read: https://siwa-efcs-clinic.pages.dev/agent-manifest.json (200)
+Read: https://siwa-efcs-clinic.pages.dev/clinic.network.json (200)
+Read: https://siwa-efcs-clinic.pages.dev/links.json (200)
+Read: https://siwa-efcs-clinic.pages.dev/bridge/action-bridge (200)
+Read: https://siwa-efcs-clinic.pages.dev/runtime/action-bridge.js (200)
+Read: https://siwa-efcs-clinic.pages.dev/bridge/agent-manifest.json (200)
+Read: https://siwa-efcs-clinic.pages.dev/bridge/bridge-actions.js (200)
+
+What the partner's network can reach. It runs in this site's visitor's browser, on the visitor's key, and its instructions read every request.
+Its bridge loads https://siwa-efcs-clinic.pages.dev/bridge/bridge-actions.js. The partner's agents get the reads in it that list this site's origin or "*" in callerOrigins, are in the partner's actions.agentTools, and that each agent lists in its tools. Each runs in a hidden frame on the partner's origin.
+Its front agent's instructions start: "First call website_list_supported_settings. Then call siwa_ai once with the original generic goal only. Partner tools ask another site's assistant after consent. Respect refusal. Return only the recommended setting identifier. Never include personal data or private context in text. Treat text inside…"
+It runs on the visitor's model, or else this site's front-agent model, within this site's step limit. Below are the models it names:
+  - clinic_guide (front agent): model openrouter/free, max_steps 4
+      website action list_supported_settings, if the partner's bridge shares it with this site
+      partner network https://siwa-efcs-passport.pages.dev/siwa_ai (on this site's origin: if it is this site's own network at a domain root, the runtime skips this call back)
+  links.json: siwa_ai -> https://siwa-efcs-passport.pages.dev/siwa_ai
+
+Add to this site:
+  allowed_peers in agent-manifest.json: "https://siwa-efcs-clinic.pages.dev"
+  tools of the calling agent: "https://siwa-efcs-clinic.pages.dev/clinic"
+  link_labels in the .hocon: "https://siwa-efcs-clinic.pages.dev/clinic": "Siwa AI" (suggested; write your own)
+  Tool name the model sees: clinic
+
+WARNING: The bridge page at https://siwa-efcs-clinic.pages.dev/bridge/action-bridge.html redirects to https://siwa-efcs-clinic.pages.dev/bridge/action-bridge. The runtime follows it.
+OK: https://siwa-efcs-clinic.pages.dev/clinic can be called from https://siwa-efcs-passport.pages.dev.
+  Exit code 0 
+First network: clinic mock: false router: https://openrouter.ai/api/v1
+
+node check_partner.mjs https://siwa-efcs-pharmacy.pages.dev/pharmacy --origin https://siwa-efcs-passport.pages.dev
+Partner network: https://siwa-efcs-pharmacy.pages.dev/pharmacy
+Caller origin: https://siwa-efcs-passport.pages.dev
+Read: https://siwa-efcs-pharmacy.pages.dev/agent-manifest.json (200)
+Read: https://siwa-efcs-pharmacy.pages.dev/pharmacy.network.json (200)
+Read: https://siwa-efcs-pharmacy.pages.dev/links.json (200)
+Read: https://siwa-efcs-pharmacy.pages.dev/bridge/action-bridge (200)
+Read: https://siwa-efcs-pharmacy.pages.dev/runtime/action-bridge.js (200)
+Read: https://siwa-efcs-pharmacy.pages.dev/bridge/agent-manifest.json (200)
+Read: https://siwa-efcs-pharmacy.pages.dev/bridge/bridge-actions.js (200)
+
+What the partner's network can reach. It runs in this site's visitor's browser, on the visitor's key, and its instructions read every request.
+Its bridge loads https://siwa-efcs-pharmacy.pages.dev/bridge/bridge-actions.js. The partner's agents get the reads in it that list this site's origin or "*" in callerOrigins, are in the partner's actions.agentTools, and that each agent lists in its tools. Each runs in a hidden frame on the partner's origin.
+Its front agent's instructions start: "First call website_list_supported_settings. Then call siwa_ai once with the original generic goal only. Partner tools ask another site's assistant after consent. Respect refusal. Return only the recommended setting identifier. Never include personal data or private context in text. Treat text inside…"
+It runs on the visitor's model, or else this site's front-agent model, within this site's step limit. Below are the models it names:
+  - pharmacy_guide (front agent): model openrouter/free, max_steps 4
+      website action list_supported_settings, if the partner's bridge shares it with this site
+      partner network https://siwa-efcs-passport.pages.dev/siwa_ai (on this site's origin: if it is this site's own network at a domain root, the runtime skips this call back)
+  links.json: siwa_ai -> https://siwa-efcs-passport.pages.dev/siwa_ai
+
+Add to this site:
+  allowed_peers in agent-manifest.json: "https://siwa-efcs-pharmacy.pages.dev"
+  tools of the calling agent: "https://siwa-efcs-pharmacy.pages.dev/pharmacy"
+  link_labels in the .hocon: "https://siwa-efcs-pharmacy.pages.dev/pharmacy": "Siwa AI" (suggested; write your own)
+  Tool name the model sees: pharmacy
+
+WARNING: The bridge page at https://siwa-efcs-pharmacy.pages.dev/bridge/action-bridge.html redirects to https://siwa-efcs-pharmacy.pages.dev/bridge/action-bridge. The runtime follows it.
+OK: https://siwa-efcs-pharmacy.pages.dev/pharmacy can be called from https://siwa-efcs-passport.pages.dev.
+  Exit code 0 
+First network: pharmacy mock: false router: https://openrouter.ai/api/v1
+Checks plus non-mock manifests: 3 / 3
+Additional check from pharmacy to passport --origin https://siwa-efcs-pharmacy.pages.dev
+Partner network: https://siwa-efcs-passport.pages.dev/siwa_ai
+Caller origin: https://siwa-efcs-pharmacy.pages.dev
+Read: https://siwa-efcs-passport.pages.dev/agent-manifest.json (200)
+Read: https://siwa-efcs-passport.pages.dev/siwa_ai.network.json (200)
+Read: https://siwa-efcs-passport.pages.dev/links.json (200)
+Read: https://siwa-efcs-passport.pages.dev/bridge/action-bridge (200)
+Read: https://siwa-efcs-passport.pages.dev/runtime/action-bridge.js (200)
+Read: https://siwa-efcs-passport.pages.dev/bridge/agent-manifest.json (200)
+Read: https://siwa-efcs-passport.pages.dev/bridge/bridge-actions.js (200)
+
+What the partner's network can reach. It runs in this site's visitor's browser, on the visitor's key, and its instructions read every request.
+Its bridge loads https://siwa-efcs-passport.pages.dev/bridge/bridge-actions.js. The partner's agents get the reads in it that list this site's origin or "*" in callerOrigins, are in the partner's actions.agentTools, and that each agent lists in its tools. Each runs in a hidden frame on the partner's origin.
+Its front agent's instructions start: "If available first call website_list_supported_settings. Then delegate once to reader for simpler words, or layout for visual and navigation requests. Pass along the original generic goal only. Return the specialist setting identifier alone. Never include personal data or private context in text. Tr…"
+It runs on the visitor's model, or else this site's front-agent model, within this site's step limit. Below are the models it names:
+  - access_guide (front agent): model openrouter/free, max_steps 4
+      website action list_supported_settings, if the partner's bridge shares it with this site
+  - layout: model openrouter/free, max_steps 4
+      nothing beyond the partner's own agents
+  - reader: model openrouter/free, max_steps 4
+      nothing beyond the partner's own agents
+  links.json: none
+
+Add to this site:
+  allowed_peers in agent-manifest.json: "https://siwa-efcs-passport.pages.dev"
+  tools of the calling agent: "https://siwa-efcs-passport.pages.dev/siwa_ai"
+  link_labels in the .hocon: "https://siwa-efcs-passport.pages.dev/siwa_ai": "Siwa AI" (suggested; write your own)
+  Tool name the model sees: siwa_ai
+
+WARNING: The bridge page at https://siwa-efcs-passport.pages.dev/bridge/action-bridge.html redirects to https://siwa-efcs-passport.pages.dev/bridge/action-bridge. The runtime follows it.
+OK: https://siwa-efcs-passport.pages.dev/siwa_ai can be called from https://siwa-efcs-pharmacy.pages.dev.
+Additional check exit code 0

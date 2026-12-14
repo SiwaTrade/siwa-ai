@@ -1,0 +1,90 @@
+Browser test 2026-12-14T14:07:05.911Z | https://siwa-efcs-passport.pages.dev | https://siwa-efcs-clinic.pages.dev | https://siwa-efcs-pharmacy.pages.dev
+Distinct origins: 3
+PASS | passport is stored on the passport origin
+PASS | no saved passport in storage at https://siwa-efcs-clinic.pages.dev
+Declined without display fields https://siwa-efcs-clinic.pages.dev
+PASS | decision received from passport matches inspector exactly, unchecked field omitted
+Approved subset https://siwa-efcs-clinic.pages.dev {"access_needs":{"text_scale":1.25,"large_targets":true}}
+Undo passed
+PASS | no saved passport in storage at https://siwa-efcs-pharmacy.pages.dev
+Declined without display fields https://siwa-efcs-pharmacy.pages.dev
+PASS | decision received from passport matches inspector exactly, unchecked field omitted
+Approved subset https://siwa-efcs-pharmacy.pages.dev {"access_needs":{"text_scale":1.25,"large_targets":true}}
+Undo passed
+Profile and consent path POST requests: 0
+PASS | missing default key blocked before requests, no local fallback
+PASS | synthetic BYOK request intercepted with HTTP 401, no local fallback, no key in visible trace or web storage. Not a live provider call.
+https://siwa-efcs-passport.pages.dev
+Selected router | browser://siwa-local | Xenova/flan-t5-small
+Agent · access_guide
+Tool · website_list_supported_settings
+FLAN-T5 | decoder scores 0.048 / 0.298 / -0.277 / 0.216 / -0.208 / -0.175
+Word overlap | 0.667 / 0 / 0 / 0 / 0 / 0
+Tool · layout
+Agent · layout
+Suggested · large_targets
+Larger buttons. Give taps and clicks more room.
+PASS | peer permission displayed on https://siwa-efcs-clinic.pages.dev
+https://siwa-efcs-clinic.pages.dev
+Selected router | browser://siwa-local | Xenova/flan-t5-small
+Agent · clinic_guide
+Tool · website_list_supported_settings
+FLAN-T5 | decoder scores -0.91 / 0.669 / -0.216 / 0.108 / -0.319 / -0.138
+Word overlap | 0 / 1 / 0 / 0 / 0 / 0
+Tool · siwa_ai
+Agent · access_guide
+Tool · website_list_supported_settings
+Tool · reader
+Agent · reader
+Suggested · plain_language
+Plain language. Use familiar words for complex labels.
+PASS | both caller and peer executed public metadata reads
+PASS | peer permission displayed on https://siwa-efcs-pharmacy.pages.dev
+https://siwa-efcs-pharmacy.pages.dev
+Selected router | browser://siwa-local | Xenova/flan-t5-small
+Agent · pharmacy_guide
+Tool · website_list_supported_settings
+FLAN-T5 | decoder scores 0.388 / -0.487 / 0.392 / 0.184 / -0.414 / -1.423
+Word overlap | 0 / 0 / 1 / 0 / 0 / 0
+Tool · siwa_ai
+Agent · access_guide
+Tool · website_list_supported_settings
+Tool · layout
+Agent · layout
+Suggested · step_by_step
+One step at a time. Break longer forms into short steps.
+PASS | both caller and peer executed public metadata reads
+https://siwa-efcs-passport.pages.dev
+Selected router | browser://siwa-local | Xenova/flan-t5-small
+Agent · access_guide
+Tool · website_list_supported_settings
+FLAN-T5 | decoder scores -0.612 / 0.099 / -0.216 / 0.574 / -0.484 / 0.79
+Word overlap | 0 / 0 / 0 / 0.667 / 0 / 0
+Tool · layout
+Agent · layout
+Suggested · text_scale
+Text size. Choose a comfortable reading size.
+https://siwa-efcs-passport.pages.dev
+Selected router | browser://siwa-local | Xenova/flan-t5-small
+Agent · access_guide
+Tool · website_list_supported_settings
+FLAN-T5 | decoder scores -0.836 / -0.656 / 0.094 / -1.064 / 0.138 / -1.292
+Word overlap | 0 / 0 / 0 / 0 / 0.667 / 0
+Tool · layout
+Agent · layout
+Suggested · reduced_motion
+Reduce motion. Limit transitions and animation.
+https://siwa-efcs-passport.pages.dev
+Selected router | browser://siwa-local | Xenova/flan-t5-small
+Agent · access_guide
+Tool · website_list_supported_settings
+FLAN-T5 | decoder scores -1.779 / -0.187 / 0.071 / 0.062 / -0.633 / 0.12
+Word overlap | 0 / 0 / 0 / 0.333 / 0 / 1
+Tool · layout
+Agent · layout
+Suggested · high_contrast
+High contrast. Make text and borders stand out.
+Expected large_targets, plain_language, step_by_step, text_scale, reduced_motion, high_contrast
+Observed large_targets, plain_language, step_by_step, text_scale, reduced_motion, high_contrast
+PASS | actual on-device model, read tool, delegation and visitor acceptance
+Run https://github.com/SiwaTrade/siwa-ai/actions/runs/49304788848
