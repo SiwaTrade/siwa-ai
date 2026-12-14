@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "siwa_ai",
+      "front_man": "access_guide",
+      "aliases": [
+        "siwa_ai",
+        "access_guide"
+      ],
+      "url": "siwa_ai"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

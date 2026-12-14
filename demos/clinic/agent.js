@@ -1,0 +1,100 @@
+import {Engine} from './runtime/engine.js'
+import {config} from './config.js'
+import {goals,infer,readChoice} from './recommender.js'
+
+const router='https://openrouter.ai/api/v1'
+const readTool='website_list_supported_settings'
+const stop=()=>{throw Error('No verified suggestion. No settings changed.')}
+function call(name,args){
+ return {content:'',finishReason:'tool_calls',toolCalls:[{id:'call_'+crypto.randomUUID(),type:'function',function:{name,arguments:JSON.stringify(args)}}]}
+}
+// FLAN-T5 is not a native function-calling model. Constrain its answer to the
+// six choices and encode the selected capability as an OpenAI tool call.
+// The upstream runtime owns the dispatch, scopes, consent and iteration.
+export function localChat({messages,tools,onContentDelta},prediction,goal){
+ const offered=new Set(tools.map(t=>t.function.name))
+ const results=messages.filter(m=>m.role==='tool')
+ const catalog=results.find(m=>m.name===readTool)
+ if(offered.has(readTool)){
+  if(!catalog)return call(readTool,{})
+  const receipt=JSON.parse(catalog.content)
+  if(receipt.status!=='succeeded'||!receipt.result?.supported?.includes(prediction.setting))stop()
+ }
+ const handoff=results.find(m=>m.name!==readTool)
+ if(handoff){
+  let answer=handoff.content
+  try{answer=JSON.parse(answer)}catch{}
+  if(readChoice(answer?.text??answer)!==prediction.setting)stop()
+ }else{
+  const target=offered.has('siwa_ai')?'siwa_ai':prediction.setting==='plain_language'?'reader':'layout'
+  if(offered.has(target))return call(target,{request:goal})
+  if(offered.has('reader')||offered.has('layout')||offered.has('siwa_ai'))stop()
+ }
+ onContentDelta?.(prediction.setting)
+ return {content:prediction.setting,finishReason:'stop',toolCalls:[]}
+}
+class BrowserEngine extends Engine{
+ async _compile(...args){
+  const compiled=await super._compile(...args)
+  if(compiled.llm.mock||compiled.llm.baseUrl!==router)stop()
+  if(!this.byokKey){
+   compiled.llm.chat=async input=>{
+    const span=this.trace.start('model_call',{parent:input.parentSpan,model:'Xenova/flan-t5-small',mock:false})
+    try{
+     if(!this.prediction&&!input.tools.some(t=>t.function.name===readTool&&!input.messages.some(m=>m.name===readTool))){
+      this.prediction=await this.predict()
+     }
+     const answer=localChat(input,this.prediction,this.goal)
+     this.trace.end(span,{choice:this.prediction?.setting})
+     return answer
+    }catch(e){this.trace.fail(span,e);throw e}
+   }
+  }
+  return compiled
+ }
+}
+export async function recommend({index,key='',note,progress,consent,signal}){
+ const goal=goals[index]
+ if(!goal||!Number.isInteger(index)||key&&(!/^sk-or-[\w-]{12,250}$/.test(key)))throw Error('Check the selected goal or OpenRouter key.')
+ const engine=new BrowserEngine({originUrl:config.hosts[config.site],byokKey:key,routerOverride:router,
+  sandboxWorkerUrl:new URL('./runtime/sandbox-worker.js',import.meta.url).href})
+ engine.goal=goal
+ let denied=false
+ engine.onConsent=async info=>{
+  if(signal.aborted||info.kind!=='network'||info.peerOrigin!==new URL(config.hosts.passport).host)return 'decline'
+  denied=!(await consent(info))
+  return denied?'decline':'allow'
+ }
+ engine.trace.addEventListener('event',({detail:e})=>{
+  if(e.phase==='start'&&e.kind==='agent')note('Agent · '+e.agent)
+  if(e.phase==='start'&&e.kind==='tool')note('Tool · '+e.tool)
+  if(e.phase==='start'&&e.kind==='model_call'&&key)note('Streaming · '+e.model)
+  if(e.phase==='end'&&e.status==='error')note('Failed · '+e.kind)
+ })
+ let tokens=0
+ engine.onAnswerDelta=()=>progress('Received '+(++tokens)+' response chunks')
+ try{
+  await engine.loadTop()
+  if(!key){
+   progress('Loading the on-device model…')
+   engine.predict=async()=>{
+    const prediction=await infer(index,progress,signal)
+    note('FLAN-T5 | decoder scores '+prediction.scores.join(' / '))
+    return prediction
+   }
+  }
+  signal.throwIfAborted()
+  progress('Running the agent network…')
+  // Only a fixed public question. The agent never sees a profile or a form.
+  const reply=await engine.run(goal)
+  signal.throwIfAborted()
+  if(denied||engine.trace.events.some(e=>e.phase==='end'&&e.status==='error'))stop()
+  const result=readChoice(reply)
+  note('Suggested · '+result)
+  return result
+ }finally{
+  engine.resetHistory()
+  engine.byokKey=''
+  if(engine.top?.llm)engine.top.llm.apiKey=''
+ }
+}

@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "clinic",
+      "front_man": "clinic_guide",
+      "aliases": [
+        "clinic",
+        "clinic_guide"
+      ],
+      "url": "clinic"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

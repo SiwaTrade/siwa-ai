@@ -1,13 +1,15 @@
 import {config} from './config.js'
 import {fields,base,initial,select,active,scales,describe,terms,filterContext} from './policy.js'
 import {connect,offer,register} from './siwa.js'
-import {run,explain} from './runtime.js'
+import {explain} from './glossary.js'
+import {attachAssistant} from './assistant-ui.js'
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
 const main=$('main'),dialog=$('dialog'),key='siwa.passport.v1'
 const [route,requester,nonce]=location.hash.slice(1).split('/')
-const site=config.preview?(['clinic','pharmacy'].includes(route)?route:'passport'):config.site
+const site=config.site
+if(config.pages&&site==='passport'&&['clinic','pharmacy'].includes(route))location.replace(config.hosts[route]+'/')
 const names={passport:'Siwa AI',clinic:'Taman Clinic',pharmacy:'Luma Pharmacy'}
-const url=(s,page='')=>(config.preview?'./':config.hosts[s]+'/')+'#'+(config.preview&&s!=='passport'?s:page)
+const url=(s,page='')=>config.hosts[s]+'/#'+page
 const icons={
  type:'M3 19 9 4l6 15M5 14h8M16 19l3-8 3 8m-5-3h4',
  touch:'M8 11V6a2 2 0 0 1 4 0v6l6 1a3 3 0 0 1 2 3l-1 5H9l-6-8q2-2 5 1v-3M4 8a6 6 0 0 1 12-2',
@@ -29,7 +31,7 @@ const i=k=>`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="
 const badge=k=>`<span class="badge">${i(k)}</span>`
 const logo=`<a class="brand" href="${url('passport')}"><img alt="" width="37" height="37" src="./mark.svg">Siwa AI</a>`
 const privacy=`<h2>What stays private?</h2><p>Your passport is saved in this browser when you select Save. Siwa AI does not ask for a diagnosis, detect screen readers or infer a disability. It does not certify WCAG compliance.</p><p>Each demo requests permission separately. Only the display choices you check are shared. Those choices can still suggest personal needs. Undo restores the appearance but cannot recall a message already delivered.</p><p>Demo sites hold the settings in memory until reload. A local counter can offer help after repeated mistakes. It never leaves the page.</p>`
-const previewNote=config.preview?'Single-origin preview · All three screens share one browser origin. Use the local kit to test isolation.':''
+const previewNote=config.pages?'GitHub Pages preview - these three demos share an origin. Only use example settings.':''
 let notifyTimer
 function notify(msg){
  const toast=$('.toast');toast.hidden=false;toast.textContent=msg
@@ -87,6 +89,7 @@ function passport(){
   $('#status').textContent=JSON.stringify(read())===JSON.stringify(prefs)?'Saved on this device':'Unsaved changes'
   index=0;draw()
  }
+ attachAssistant($('aside'),patch=>{prefs={...prefs,...patch};sync();$('#sample').scrollIntoView({block:'nearest'})})
  $('#scale').oninput=e=>{prefs.text_scale=scales[e.target.value];sync()}
  all('[role=switch]').forEach(el=>el.onchange=()=>{prefs[el.id]=el.checked;sync()})
  $('#reset').onclick=()=>{prefs={...base};sync();notify('Defaults restored in the preview. Save to keep them.')}
@@ -94,10 +97,10 @@ function passport(){
   const button=e.currentTarget;button.disabled=true
   const snapshot={...prefs}
   try{
-   const plan=await run(site,snapshot)
+   const plan=select(snapshot)
    localStorage.setItem(key,JSON.stringify({...base,...plan}));sync()
    notify('Passport saved. Choose a demo site to try it.')
-  }catch{notify('Could not save. Check browser storage and the agent files.')}
+  }catch{notify('Could not save. Check browser storage.')}
   finally{button.disabled=false}
  }
  sync()
@@ -198,9 +201,10 @@ function partner(){
   }
  }
  render()
+ attachAssistant($('aside'),patch=>{sdk.dispatch('apply',{...settings,...patch});$('#undo').hidden=false;events('User accepted model suggestion');$('#stage').focus()})
  $('#connect').onclick=()=>{
   if(pending)return
-  modal('Connect to Siwa AI?',`<p>Open <strong>${config.preview?location.origin:config.hosts.passport}</strong> to review display preferences for ${names[site]}.</p><p>If you share settings, this page will load the passport’s public agent files and apply your choices. You can undo the changes.</p><div class="actions"><button id="cancel">Cancel</button><button id="review" class="primary">Review settings</button></div>`)
+  modal('Connect to Siwa AI?',`<p>Open <strong>${config.hosts.passport}</strong> to review display preferences for ${names[site]}.</p><p>If you share settings, this page will load the passport’s public agent files and apply your choices. You can undo the changes.</p><div class="actions"><button id="cancel">Cancel</button><button id="review" class="primary">Review settings</button></div>`)
   $('#cancel').onclick=()=>dialog.close()
   $('#review').onclick=async()=>{
    dialog.close();pending=true;$('#connect').disabled=true

@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "siwa_ai"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

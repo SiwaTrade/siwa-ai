@@ -5,27 +5,10 @@
       "name": "siwa_ai",
       "front_man": "access_guide",
       "hocon": "./siwa_ai.network.json",
-      "description": "Map approved access preferences to safe display actions. Never request a diagnosis.",
+      "description": "Suggest a reversible reading or interaction preference.",
       "sample_queries": [
-        "Which display preferences can I choose?"
-      ]
-    },
-    {
-      "name": "clinic",
-      "front_man": "clinic_guide",
-      "hocon": "./clinic.network.json",
-      "description": "Assist with a fictional clinic visit using approved Siwa AI settings.",
-      "sample_queries": [
-        "How can I use my saved display preferences here?"
-      ]
-    },
-    {
-      "name": "pharmacy",
-      "front_man": "pharmacy_guide",
-      "hocon": "./pharmacy.network.json",
-      "description": "Assist with a fictional pharmacy visit using approved Siwa AI settings.",
-      "sample_queries": [
-        "How can I use my saved display preferences here?"
+        "I need larger buttons to tap.",
+        "I want simpler words on the page."
       ]
     }
   ],
@@ -33,18 +16,56 @@
     "mode": "closed",
     "deny_origins": []
   },
-  "allowed_peers": [
-    "https://siwatrade.github.io"
-  ],
+  "allowed_peers": [],
   "llm_router": {
-    "base_url": "https://api.otari.ai/api/v1",
-    "byok_router": "https://api.otari.ai/api/v1",
-    "mock": true
+    "base_url": "https://openrouter.ai/api/v1",
+    "byok_router": "https://openrouter.ai/api/v1",
+    "mock": false,
+    "publisher_funded": false
   },
   "deployment": {
     "mode": "static",
-    "browser_mock": true,
-    "direct_byok": false,
+    "browser_mock": false,
+    "direct_byok": true,
     "public_mcp_facade": false
+  },
+  "siwa_local_model": {
+    "id": "Xenova/flan-t5-small",
+    "device": "wasm",
+    "dtype": "q8",
+    "mode": "constrained"
+  },
+  "actions": {
+    "version": 1,
+    "module": "./public-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "list_supported_settings"
+    ]
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "siwa_ai",
+    "front_man": "access_guide",
+    "available": false,
+    "reason": "No public MCP facade."
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "siwa_ai",
+        "front_man": "access_guide",
+        "aliases": [
+          "siwa_ai",
+          "access_guide"
+        ],
+        "url": "siwa_ai"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
   }
 }

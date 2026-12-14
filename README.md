@@ -1,52 +1,32 @@
-# Siwa AI · Accessibility Passport
+# Siwa AI · Your access passport
 
-**[Try the GitHub Pages demo](https://siwatrade.github.io/siwa-ai/)** · [Three-origin source kit](./Siwa-AI-Source.zip) · [Cognizant tool results](./cognizant-results.txt) · [Test log](./test-results.txt)
+Choose how a page should look and work, then approve what each participating site can use. Try it with a fictional appointment and pharmacy pickup. No health details are needed.
 
-The hosted demo runs on one origin. All three screens share a storage boundary. Use fictional settings only. The site source, styles and agent definitions are in the repository root. For the full local project, including the server, tests and upstream checker, download the source kit above. The instructions below refer to the extracted kit.
+**[Passport](https://siwatrade.github.io/siwa-ai/) · [Clinic](https://siwatrade.github.io/siwa-ai/demos/clinic/) · [Pharmacy](https://siwatrade.github.io/siwa-ai/demos/pharmacy/)**
 
-An engineering prototype for the Open Agentic Web Challenge. Choose display preferences once, then review what each participating site can use. This version uses a small deterministic browser runtime. It has not been certified against the official reference runtime or WCAG.
+These GitHub Pages links are a **shared-origin preview**. Paths do not isolate storage. Use synthetic settings here. The three-origin build uses separate hosts and separate permission windows. A successful discovery check alone cannot establish competition eligibility.
 
-## Run on Windows
+## Try the two paths
 
-Extract the entire ZIP, then open **START-SIWA.cmd**. Node.js 22 or newer is required. No npm install or API key is needed. Keep the console open. If the browser does not open, visit http://127.0.0.1:8410/ . Stop with Ctrl+C. You can also run `node server.js` from this folder.
+1. Expand **Find a setting with Siwa AI**. Choose a goal and select **Get suggestion**. Open **Agent activity** to inspect model scores and executed tools. Select **Preview this change** to try the suggestion. The first local run needs a substantial download and WebAssembly support.
+2. Adjust any settings manually and select **Save passport**. Open a demo, select **Use Siwa AI**, then review the destination and uncheck any field. Declining shares no settings. After approval, compare **Privacy inspector** with your selection and try **Undo changes**.
 
-| Demo | Address |
-|---|---|
-| Passport | http://127.0.0.1:8410/ |
-| Taman Clinic | http://127.0.0.1:8411/ |
-| Luma Pharmacy | http://127.0.0.1:8412/ |
+## What actually runs
 
-Use the same browser profile for all three. Do not substitute localhost for 127.0.0.1. These are different origins with separate localStorage but the same site for cookie purposes. No cookies are used for preferences.
+- [The official runtime](vendor/agentic-web/skills/agentify-website/runtime) is pinned to [Cognizant bbd9712](https://github.com/cognizant-ai-labs/agentic-web/tree/bbd9712293abd9cb47142a9da3a5a60f4d977c56/skills/agentify-website/runtime). [The integration](src/agent.js) calls Engine.loadTop and Engine.run. The reference runner compiles the network, executes its loop, dispatches a read-only website tool and delegates to specialists. The runtime loads a partner network following a separate consent request for a different origin. Mock mode is off.
+- **Default in this UI** uses [FLAN-T5 Small](https://huggingface.co/Xenova/flan-t5-small) in a [worker](src/model-worker.js). A single quantized language-model forward pass ranks six numbered choices. A constrained adapter reuses that choice for routing and for the final setting. It turns the choice into structured tool calls. FLAN does not natively stream OpenAI functions or generate free-form advice here. If inference fails, no suggestion is substituted.
+- **BYOK** uses the reference streaming client with [openrouter/free](https://openrouter.ai/openrouter/free). The published HTTP router requires a visitor key. The in-browser adapter belongs to this UI. A generic client using the manifest needs its own credentials. Provider uptime, tool support and rate limits vary. No key is included in this repository or persisted by the app. A BYOK request sends the selected public goal, instructions, tool definitions and results to the provider. This path needs separate real-key testing.
+- **Privacy is independent**. Saving, filtering, explicit permission, the transfer and undo work without any inference. Approved settings travel through [postMessage](src/siwa.js). The model receives no passport, diagnosis or booking details. A network's named sly_data permissions are separately tested using synthetic contexts. The Word help glossary uses reviewed wording. It does not claim generative rewriting.
 
-**Offline alternative** — Open Siwa-AI-Preview.html in a browser with local storage enabled. This single file simulates sharing via a dialog and embedded definitions. It does not prove cross-origin behavior. Rebuild with `node offline.js`. Use the server version to test real popups.
+Siwa AI does not establish WCAG conformance, correct inaccessible source markup, infer disabilities or detect screen readers. An approved choice may itself suggest a need. Undo restores the view and cannot retract a delivered message. See [review notes](REVIEW.md).
 
-## Two-minute walkthrough
+## Source and verification
 
-1. Set text to 150%, switch on larger buttons, plain language and one step at a time. Save the passport.
-2. Open Taman Clinic. Select Use Siwa AI and review the destination. In the passport window, uncheck one preference. Share selected. Open Privacy inspector and check the receipt. It contains only accepted preferences. The receipt reports the latest successful plan and excludes the request envelope.
-3. Choose a visitor type, then an appointment time. Finish the fictional task. Undo the presentation. For contextual help, start over and try to finish twice without selecting a time. Accept the offer to split the task. Help is offered once per page.
-4. Open Luma Pharmacy. Decline once. Check that no fresh settings are applied. Reconnect, approve a different subset and schedule a fictional pickup. Review the receipt.
-5. Return to Privacy on the passport and run the synthetic filter test. It uses fabricated fields and never reads medical data. Delete the saved passport when done.
+- [Application](src/) · [Build](build.js) · [Server](server.js) · [Tests](test/) · [Actions runs](https://github.com/SiwaTrade/siwa-ai/actions)
+- [UTF-8 unit results](test-results.txt) and [local Cognizant results](cognizant-results.txt) are local evidence. The runner tests in the latter use synthetic consent and peer callbacks. Check the actual URLs and run IDs in HTTPS logs before attributing a result to a deployment.
+- Node 22+ for local development. Run `node server.js` and open http://127.0.0.1:8410 . The other ports are 8411 and 8412. No npm install is needed for the app.
+- `node evidence.mjs` regenerates both local UTF-8 logs. With Chrome and playwright-core installed, `node test/browser.mjs` runs the separate three-origin browser test, including actual model downloads. The optional browser test needs internet access.
+- `node build.js --pages` emits the preview in `pages/`. `node build.js --https https://passport.example https://clinic.example https://pharmacy.example` emits separate directories under `release/`. Substitute the exact assigned HTTPS origins, with no trailing slash. Deploy the contents of each directory at the corresponding root. Serve the supplied _headers rules and preserve .well-known and bridge paths.
+- `node check-live.mjs https://passport.example https://clinic.example https://pharmacy.example` checks the three public network URLs and saves `live-results.txt`. A single base URL runs the shared-origin preview check and writes `pages-results.txt` separately.
 
-## What runs where
-
-- `src/policy.js` limits the user profile to five boolean settings and an enumerated text scale. The passport stores only the locally saved choices. The two demo callers keep changes and receipts in page memory. Undo does not retract data already disclosed.
-- `src/siwa.js` implements a request and decision handshake with exact target origins, a random request ID, expected window checks, a two-minute expiry and explicit consent. It also registers reversible display actions and validates arguments. A page may learn something from a choice. Never promise that a receiving site cannot infer anything.
-- `src/runtime.js` loads the declared network after approval, resolves an exact peer name, checks the graph, then executes a small set of known roles in the calling browser with finite bounds. The private field policy is a Siwa AI extension, not proof of native sly_data forwarding. The postMessage envelope includes type, id, approval status and, when allowed, access_needs. No profile is sent as an HTTP query or model prompt. Public file requests do expose standard network metadata.
-- `src/app.js` provides the demo tasks and local offers. Only task panels and the sample are adapted. An actual integrator must map supported controls, actions and steps. This is not a universal one-line retrofit.
-- `server.js` offers a limited same-origin JSON-RPC glossary tool with initialize, tools/list and tools/call. The default uses reviewed text. Optionally start a local OpenAI-compatible LM Studio server on 127.0.0.1 port 1234 and set the SIWA_MODEL environment variable to its loaded model ID before starting. Only static public labels and alternatives are submitted when selecting Word help. Unrecognized text or an unavailable model falls back to the glossary. This optional path has not been tested with a real model. There is no paid provider, cloud key or BYOK interface.
-- The runtime is specialized. It does not provide a general streaming LLM loop, general third-party MCP discovery or compatibility with arbitrary Neuro SAN graphs. Published mock metadata describes the deterministic demo. Stage One conformance remains open.
-
-## Tests and release
-
-Close the normal demo servers first. Run `node check-cognizant.mjs` to build all three demo sites and test them on ports 8410–8412. Add the path to a separate official agentic-web checkout to use that version for the checks. The build uses the pinned upstream copy in vendor/. The Node wrapper invokes the original PartnerCheck.main with Node fetch and runs build_network.mjs --check on each output. See cognizant-results.txt and vendor/agentic-web/NOTICE.md.
-
-The public manifest supplies reference model hints for compatible callers. The local demo keeps mock mode on. The generated reference bridge shares zero website actions. Consent and settings transfer in the demo use Siwa AI's own browser popup, separate from the reference bridge. The reference runner tests use a synthetic peer session and consent callback, without a live LLM. The CRUSE warning is expected with the hand-built HTML controls.
-
-Run `node --test --test-reporter=spec test/policy.test.js`. Test ports 18410 through 18412 are opened only for the tests. Read test-results.txt for captured output. The browser windows in these tests are doubles. The HTTP listeners and requests are real. See REVIEW.md for manual checks.
-
-For static hosting, run `node build.js --https https://passport.example.org https://clinic.example.org https://pharmacy.example.org` with real distinct HTTPS origins in that order. Deploy each corresponding folder in release/ to the root of its own origin. Configure actual response headers to match _headers and verify CORS. Avoid headers that sever window.opener between the partner and passport. Static builds use the glossary without the optional local model. Generate the single-origin preview with `node build.js --preview ./preview https://siwatrade.github.io/siwa-ai/`.
-
-## Accessibility position
-
-Siwa AI offers user-controlled presentation changes. It does not establish WCAG compliance, conceal defects, infer disabilities or detect screen readers. Accessible controls and task design remain the responsibility of each site. Do not process medical records or rely on this demo for medical advice.
+This is an independent project. [Upstream files and licensing](vendor/agentic-web/NOTICE.md).

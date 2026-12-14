@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "siwa_ai",
+  "front_man": "access_guide",
+  "available": false,
+  "reason": "No public MCP facade."
+}

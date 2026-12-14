@@ -114,3 +114,12 @@ footer{font-size:.9rem;color:var(--muted);text-align:center;padding-top:28px}
 @media(max-width:760px){.grid{grid-template-columns:100%}.bar{gap:8px;padding:14px 0;min-height:68px}nav{gap:18px;font-size:.9375rem}main{padding:24px 0}.intro{margin-bottom:20px}.partner aside{grid-row:1}.partner aside>.destination,.partner aside>section:last-child{display:none}.partner{display:flex;flex-direction:column}.partner>*{width:100%}.partner aside{order:-1;display:flex;flex-direction:column}.partner aside>.destination{display:flex}.partner aside>section:last-child{display:block}.content>*+*{margin-top:10px}.partner aside>.content{padding:14px}.partner aside .brand{font-size:1.1rem}.partner aside .brand img{width:28px;height:28px}}
 @media(max-width:520px){.bar:has(nav){padding-bottom:0}.bar nav{width:100%;justify-content:space-between;gap:6px}.bar .device{display:none}.row .badge,.size .badge{display:none}.range{margin-left:0}.savebar{display:grid;grid-template-columns:1fr;gap:8px}.paperIcon{right:14px;top:14px}.paperIcon svg{width:27px;height:27px}.art{padding:17px}.art b{font-size:1.5rem}.sampleBody,.settings{padding:14px}.actions{gap:9px}}
 @media(forced-colors:active){input[role=switch]{appearance:auto}input[role=switch]:after{display:none}button[aria-pressed=true]{outline:2px solid Highlight}}
+
+.assistant{padding:17px 22px;margin-bottom:16px}
+.assistant summary{color:var(--p);font-weight:700;cursor:pointer;min-height:32px;padding:5px 0}
+.assistant label{display:block;font-weight:600;margin:14px 0 5px}
+.assistant p{font-size:.95rem;margin:12px 0;color:var(--muted)}
+.assistant select,.assistant input{width:100%;min-width:0;max-width:100%;padding:10px 8px;border-radius:9px;border:1px solid var(--muted);font:inherit;color:var(--ink);background:white}
+.assistant #response{color:var(--ink);font-weight:600}
+.assistant summary:focus-visible,.assistant select:focus-visible,.assistant input:focus-visible{outline:3px solid var(--p);outline-offset:3px}
+.assistant pre,dialog pre{overflow-wrap:anywhere;white-space:pre-wrap}

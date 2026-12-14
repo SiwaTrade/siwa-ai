@@ -1,0 +1,1 @@
+export const config={"site":"clinic","hosts":{"passport":"https://siwatrade.github.io/siwa-ai","clinic":"https://siwatrade.github.io/siwa-ai/demos/clinic","pharmacy":"https://siwatrade.github.io/siwa-ai/demos/pharmacy"},"pages":true,"local":false}

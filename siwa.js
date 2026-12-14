@@ -1,6 +1,6 @@
 import {base,select,validMessage} from './policy.js'
 import {config} from './config.js'
-import {run} from './runtime.js'
+import {filterContext} from './policy.js'
 export function register(root,onChange){
  const actions=new Map()
  let current={...base},history=[]
@@ -25,10 +25,10 @@ export function register(root,onChange){
 }
 // Call from a direct user gesture after the site displays the destination and purpose.
 export function connect(site,log=()=>{}){
- const origin=config.preview?location.origin:config.hosts.passport
- if(!['clinic','pharmacy'].includes(site)||(!config.preview&&location.origin!==config.hosts[site]))throw Error('Site not registered')
+ const origin=new URL(config.hosts.passport).origin
+ if(!['clinic','pharmacy'].includes(site)||location.origin!==new URL(config.hosts[site]).origin)throw Error('Site not registered')
  const id=crypto.randomUUID()
- const home=config.preview?new URL('./',location.href).href:origin+'/'
+ const home=config.hosts.passport+'/'
  const child=window.open(home+'#allow/'+site+'/'+id,'_blank','popup,width=540,height=760')
  if(!child)throw Error('Allow pop-ups for this site and try again.')
  return new Promise((resolve,reject)=>{
@@ -47,13 +47,13 @@ export function connect(site,log=()=>{}){
    if(!e.data.approved){resolve(null);return}
    const allowed=select(e.data.access_needs)
    log('Received approved display fields')
-   run(site,allowed,log).then(resolve,reject)
+   resolve(filterContext({access_needs:allowed},['access_needs']).access_needs)
   }
   window.addEventListener('message',receive)
  })
 }
 export function offer(site,id,render){
- const origin=config.preview?location.origin:config.hosts[site]
+ const origin=['clinic','pharmacy'].includes(site)?new URL(config.hosts[site]).origin:null
  if(!window.opener||!['clinic','pharmacy'].includes(site)||!origin)return
  const sender=window.opener
  function request(e){

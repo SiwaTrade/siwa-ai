@@ -1,0 +1,85 @@
+// Optional, separate from the unit suite. Uses a clean Chromium context and a real
+// network connection. No account, model key or API token required.
+import {chromium} from 'playwright-core'
+import assert from 'node:assert/strict'
+import {writeFileSync} from 'node:fs'
+const urls=process.argv.slice(2)
+let servers=[]
+if(!urls.length){
+ const local=await import('../server.js')
+ servers=local.servers
+ const {origins}=await import('../build.js')
+ urls.push(...Object.values(origins))
+}
+const [passport,clinic,pharmacy]=urls
+const log=[]
+function record(t){log.push(t);console.log(t)}
+let browser
+try{
+ assert.equal(urls.length,3)
+ record('Browser test '+new Date().toISOString()+' | '+urls.join(' | '))
+ record('Distinct origins: '+new Set(urls.map(u=>new URL(u).origin)).size)
+ browser=await chromium.launch({channel:'chrome',headless:true})
+ const context=await browser.newContext()
+ const page=await context.newPage()
+ const posts=[]
+ context.on('request',req=>{if(req.method()==='POST')posts.push(new URL(req.url()).origin)})
+ page.on('pageerror',e=>record('Browser error: '+e.message.slice(0,140)))
+ page.on('requestfailed',req=>record('Failed request: '+new URL(req.url()).hostname+' '+req.failure()?.errorText))
+ await page.goto(passport+'/')
+ await page.click('#save')
+ await page.getByText('Saved on this device',{exact:true}).waitFor()
+ for(const site of [clinic,pharmacy]){
+  await page.goto(site+'/')
+  for(const approve of [false,true]){
+   await page.click('#connect')
+   const popup=context.waitForEvent('page')
+   await page.click('#review')
+   const child=await popup
+   assert.equal(new URL(child.url()).origin,new URL(passport).origin)
+   if(approve){
+    await child.uncheck('input[value="plain_language"]')
+    await child.click('#allow')
+    await page.waitForSelector('#undo:visible')
+    await page.click('#inspect')
+    const body=JSON.parse(await page.locator('#payload').innerText())
+    assert.deepEqual(body,{access_needs:{text_scale:1.25,large_targets:true}})
+    record('Approved subset '+site+' '+JSON.stringify(body))
+    await page.click('#close')
+    await page.click('#undo')
+    await page.waitForSelector('#undo:hidden')
+    record('Undo passed')
+   }else{
+    await child.click('#deny')
+    await page.getByText('Request declined. No changes made.').waitFor()
+    record('Declined '+site)
+   }
+  }
+ }
+ assert.deepEqual(posts,[])
+ record('Profile and consent path POST requests: 0')
+ for(const [site,index] of [[passport,0],[clinic,1],[pharmacy,2]]){
+  await page.goto(site+'/')
+  await page.click('.assistant > summary')
+  await page.selectOption('#goal',String(index))
+  await page.click('#ask')
+  if(site!==passport&&new URL(passport).origin!==new URL(site).origin){
+   await page.locator('dialog[open] .primary').or(page.locator('#ask:enabled')).first().waitFor({timeout:190000})
+   if(await page.locator('dialog[open] .primary').count())await page.click('dialog[open] .primary')
+  }
+  await page.waitForSelector('#ask:enabled',{timeout:190000})
+  const activity=await page.locator('#activity').textContent()
+  record(site+'\n'+activity+await page.locator('#response').textContent())
+  assert.match(activity,/FLAN-T5 .*decoder scores/)
+  assert.match(activity,/website_list_supported_settings/)
+  assert.match(activity,/Agent .*access_guide/)
+  assert.match(activity,/Agent .* (reader|layout)/)
+  assert.equal(await page.isVisible('#accept'),true)
+  await page.click('#accept')
+ }
+ record('PASS | actual on-device model, read tool, delegation and visitor acceptance')
+}finally{
+ await browser?.close()
+ servers.forEach(s=>s.close())
+ writeFileSync('browser-results.txt',log.join('\n')+'\n','utf8')
+}

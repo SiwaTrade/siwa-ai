@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "pharmacy",
+  "front_man": "pharmacy_guide",
+  "available": false,
+  "reason": "No public MCP facade."
+}

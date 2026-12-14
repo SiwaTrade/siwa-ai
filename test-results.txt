@@ -1,32 +1,145 @@
-passport http://127.0.0.1:18410
-clinic http://127.0.0.1:18411
-pharmacy http://127.0.0.1:18412
-Γ£ö empty permission list blocks all context (1.1041ms)
-Γ£ö medical data, injected nested strings and invalid values are discarded (0.219ms)
-Γ£ö share only the selected fields (0.0715ms)
-Γ£ö reject inherited properties (0.0598ms)
-Γ£ö require correct window, origin, type and request ID (0.6634ms)
-Γ£ö unknown rewrite cannot change a medical or numerical instruction (0.1206ms)
-Γ£ö malformed graphs fail before execution (6.691ms)
-Γ£ö display actions reject unknown fields, invalid values and unsupported commands (0.3865ms)
-Γ£ö passport public manifest, network and links return CORS (32.7505ms)
-Γ£ö clinic public manifest, network and links return CORS (9.9431ms)
-Γ£ö pharmacy public manifest, network and links return CORS (11.6197ms)
-Γ£ö local phrase service rejects an untrusted origin (2.0032ms)
-clinic simulated decision bodies [{"type":"decision","approved":false},{"type":"decision","approved":true,"access_needs":{"text_scale":1.5,"large_targets":true}}]
-GET http://127.0.0.1:18411/agent-manifest.json | http://127.0.0.1:18411/links.json | http://127.0.0.1:18411/clinic.network.json | http://127.0.0.1:18410/agent-manifest.json | http://127.0.0.1:18410/siwa_ai.network.json
-Received approved display fields / Validated clinic.network.json / Ran clinic_guide / Validated siwa_ai.network.json / Ran access_guide / Ran layout / Ran reader
-Γ£ö clinic simulated browser windows + real HTTP graph + deny and approve (20.4444ms)
-pharmacy simulated decision bodies [{"type":"decision","approved":false},{"type":"decision","approved":true,"access_needs":{"text_scale":1.5,"large_targets":true}}]
-GET http://127.0.0.1:18412/agent-manifest.json | http://127.0.0.1:18412/links.json | http://127.0.0.1:18412/pharmacy.network.json | http://127.0.0.1:18410/agent-manifest.json | http://127.0.0.1:18410/siwa_ai.network.json
-Received approved display fields / Validated pharmacy.network.json / Ran pharmacy_guide / Validated siwa_ai.network.json / Ran access_guide / Ran layout / Ran reader
-Γ£ö pharmacy simulated browser windows + real HTTP graph + deny and approve (17.0428ms)
-Γ£ö approved local phrase call returns only reviewed wording (3.3938ms)
-Γä╣ tests 15
-Γä╣ suites 0
-Γä╣ pass 15
-Γä╣ fail 0
-Γä╣ cancelled 0
-Γä╣ skipped 0
-Γä╣ todo 0
-Γä╣ duration_ms 815.0782
+TAP version 13
+# passport http://127.0.0.1:18410
+# clinic http://127.0.0.1:18411
+# pharmacy http://127.0.0.1:18412
+# Subtest: empty permission list blocks all context
+ok 1 - empty permission list blocks all context
+  ---
+  duration_ms: 3.2285
+  type: 'test'
+  ...
+# Subtest: medical data, injected nested strings and invalid values are discarded
+ok 2 - medical data, injected nested strings and invalid values are discarded
+  ---
+  duration_ms: 0.7416
+  type: 'test'
+  ...
+# Subtest: share only the selected fields
+ok 3 - share only the selected fields
+  ---
+  duration_ms: 0.2624
+  type: 'test'
+  ...
+# Subtest: reject inherited properties
+ok 4 - reject inherited properties
+  ---
+  duration_ms: 0.2555
+  type: 'test'
+  ...
+# Subtest: require correct window, origin, type and request ID
+ok 5 - require correct window, origin, type and request ID
+  ---
+  duration_ms: 1.7704
+  type: 'test'
+  ...
+# Subtest: unknown rewrite cannot change a medical or numerical instruction
+ok 6 - unknown rewrite cannot change a medical or numerical instruction
+  ---
+  duration_ms: 0.3198
+  type: 'test'
+  ...
+# Subtest: reference network rejects unknown tool references
+ok 7 - reference network rejects unknown tool references
+  ---
+  duration_ms: 6.8657
+  type: 'test'
+  ...
+# Subtest: display actions reject unknown fields, invalid values and unsupported commands
+ok 8 - display actions reject unknown fields, invalid values and unsupported commands
+  ---
+  duration_ms: 1.5517
+  type: 'test'
+  ...
+# Subtest: passport public manifest, network and links return CORS
+ok 9 - passport public manifest, network and links return CORS
+  ---
+  duration_ms: 81.4277
+  type: 'test'
+  ...
+# Subtest: clinic public manifest, network and links return CORS
+ok 10 - clinic public manifest, network and links return CORS
+  ---
+  duration_ms: 19.7747
+  type: 'test'
+  ...
+# Subtest: pharmacy public manifest, network and links return CORS
+ok 11 - pharmacy public manifest, network and links return CORS
+  ---
+  duration_ms: 19.6779
+  type: 'test'
+  ...
+# clinic simulated decision bodies [{"type":"decision","approved":false},{"type":"decision","approved":true,"access_needs":{"text_scale":1.5,"large_targets":true}}]
+# Profile fetch count 0
+# Received approved display fields
+# pharmacy simulated decision bodies [{"type":"decision","approved":false},{"type":"decision","approved":true,"access_needs":{"text_scale":1.5,"large_targets":true}}]
+# Profile fetch count 0
+# Received approved display fields
+# Subtest: local phrase service rejects an untrusted origin
+ok 12 - local phrase service rejects an untrusted origin
+  ---
+  duration_ms: 4.6998
+  type: 'test'
+  ...
+# Subtest: clinic simulated browser windows + zero-fetch profile path + deny and approve
+ok 13 - clinic simulated browser windows + zero-fetch profile path + deny and approve
+  ---
+  duration_ms: 17.2533
+  type: 'test'
+  ...
+# Subtest: pharmacy simulated browser windows + zero-fetch profile path + deny and approve
+ok 14 - pharmacy simulated browser windows + zero-fetch profile path + deny and approve
+  ---
+  duration_ms: 11.4966
+  type: 'test'
+  ...
+# Subtest: approved local phrase call returns only reviewed wording
+ok 15 - approved local phrase call returns only reviewed wording
+  ---
+  duration_ms: 9.4431
+  type: 'test'
+  ...
+# Subtest: passport uses the pinned Engine, real OpenRouter route and a bounded loop
+ok 16 - passport uses the pinned Engine, real OpenRouter route and a bounded loop
+  ---
+  duration_ms: 91.2712
+  type: 'test'
+  ...
+# Subtest: clinic uses the pinned Engine, real OpenRouter route and a bounded loop
+ok 17 - clinic uses the pinned Engine, real OpenRouter route and a bounded loop
+  ---
+  duration_ms: 110.6959
+  type: 'test'
+  ...
+# Subtest: pharmacy uses the pinned Engine, real OpenRouter route and a bounded loop
+ok 18 - pharmacy uses the pinned Engine, real OpenRouter route and a bounded loop
+  ---
+  duration_ms: 101.3069
+  type: 'test'
+  ...
+# Subtest: constrained model adapter requires the site receipt and respects model output
+ok 19 - constrained model adapter requires the site receipt and respects model output
+  ---
+  duration_ms: 9.0313
+  type: 'test'
+  ...
+# Subtest: untrusted model prose cannot become a display action
+ok 20 - untrusted model prose cannot become a display action
+  ---
+  duration_ms: 3.4939
+  type: 'test'
+  ...
+# Subtest: public site action reveals only names of supported settings
+ok 21 - public site action reveals only names of supported settings
+  ---
+  duration_ms: 5.3839
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2065.2465

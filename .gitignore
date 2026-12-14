@@ -1,0 +1,11 @@
+dist/
+release/
+test-dist/
+offline-build/
+preview/
+node_modules/
+.env
+.env.*
+*.key
+
+pages/

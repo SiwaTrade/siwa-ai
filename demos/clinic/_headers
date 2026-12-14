@@ -1,0 +1,20 @@
+/agent-manifest.json
+  Access-Control-Allow-Origin: *
+/*.network.json
+  Access-Control-Allow-Origin: *
+/links.json
+  Access-Control-Allow-Origin: *
+/*
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob:; frame-src 'self' https://siwatrade.github.io; connect-src 'self' https://openrouter.ai https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://siwatrade.github.io; base-uri 'none'; form-action 'none'; object-src 'none'
+/
+  X-Frame-Options: DENY
+/index.html
+  X-Frame-Options: DENY
+/.well-known/*
+  Access-Control-Allow-Origin: *
+/agent-mcp.json
+  Access-Control-Allow-Origin: *
+/bridge/agent-manifest.json
+  Access-Control-Allow-Origin: *

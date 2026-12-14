@@ -1,0 +1,73 @@
+{
+  "brand": "Siwa AI",
+  "networks": [
+    {
+      "name": "clinic",
+      "front_man": "clinic_guide",
+      "hocon": "./clinic.network.json",
+      "description": "Assist with an accessible fictional clinic visit.",
+      "sample_queries": [
+        "I need larger buttons to tap.",
+        "I want simpler words on the page."
+      ]
+    }
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": []
+  },
+  "allowed_peers": [
+    "https://siwatrade.github.io"
+  ],
+  "llm_router": {
+    "base_url": "https://openrouter.ai/api/v1",
+    "byok_router": "https://openrouter.ai/api/v1",
+    "mock": false,
+    "publisher_funded": false
+  },
+  "deployment": {
+    "mode": "static",
+    "browser_mock": false,
+    "direct_byok": true,
+    "public_mcp_facade": false
+  },
+  "siwa_local_model": {
+    "id": "Xenova/flan-t5-small",
+    "device": "wasm",
+    "dtype": "q8",
+    "mode": "constrained"
+  },
+  "actions": {
+    "version": 1,
+    "module": "./public-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "list_supported_settings"
+    ]
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "clinic",
+    "front_man": "clinic_guide",
+    "available": false,
+    "reason": "No public MCP facade."
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "clinic",
+        "front_man": "clinic_guide",
+        "aliases": [
+          "clinic",
+          "clinic_guide"
+        ],
+        "url": "clinic"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  }
+}
