@@ -1,0 +1,36 @@
+name: Test model and consent in Chrome
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/test-browser.yml', 'test/browser.mjs', 'src/**', 'build.js']
+permissions:
+  contents: read
+jobs:
+  real-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Verify unit tests and local networks
+        run: node evidence.mjs
+      - name: Check fresh Chromium, three loopback origins, real FLAN-T5 and the reference Engine
+        run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
+          google-chrome --version
+          node test/browser.mjs
+      - name: Retain UTF-8 logs including failed attempts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-evidence
+          path: |
+            test-results.txt
+            cognizant-results.txt
+            browser-results.txt
