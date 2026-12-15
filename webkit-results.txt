@@ -1,0 +1,22 @@
+Browser test 2026-12-15T02:24:11.892Z | https://siwa-efcs-passport.pages.dev | https://siwa-efcs-clinic.pages.dev | https://siwa-efcs-pharmacy.pages.dev
+Distinct origins: 3
+Engine webkit 26.0 | linux
+Source 76f7baf191e50e0c2e1100d85fbc3e16b8bca4b4
+PASS | passport is stored on the passport origin
+PASS | no saved passport in storage at https://siwa-efcs-clinic.pages.dev
+Declined without display fields https://siwa-efcs-clinic.pages.dev
+PASS | decision received from passport matches inspector exactly, unchecked field omitted
+Approved subset https://siwa-efcs-clinic.pages.dev {"access_needs":{"text_scale":1.25,"large_targets":true}}
+Undo passed
+PASS | no saved passport in storage at https://siwa-efcs-pharmacy.pages.dev
+Declined without display fields https://siwa-efcs-pharmacy.pages.dev
+PASS | decision received from passport matches inspector exactly, unchecked field omitted
+Approved subset https://siwa-efcs-pharmacy.pages.dev {"access_needs":{"text_scale":1.25,"large_targets":true}}
+Undo passed
+Profile and consent path POST requests: 0
+PASS | missing default key blocked before requests, no local fallback
+PASS | explicit on-device button switches provider without inference or downloads
+PASS | webkit consent, storage, partial approval and undo
+
+Source 76f7baf191e50e0c2e1100d85fbc3e16b8bca4b4
+Run https://github.com/SiwaTrade/siwa-ai/actions/runs/49446141825

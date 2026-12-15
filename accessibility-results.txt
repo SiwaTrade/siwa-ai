@@ -1,0 +1,23 @@
+Chrome 158.0.8127.88 | source 76f7baf191e50e0c2e1100d85fbc3e16b8bca4b4
+Reflow at 320 CSS px | measured width 320
+axe passport {"axe":"4.10.3","violations":[],"review":["color-contrast"]}
+PASS | keyboard skip link, toggle off/on, save
+Reflow at 320 CSS px | measured width 320
+axe https://siwa-efcs-clinic.pages.dev {"axe":"4.10.3","violations":[],"review":[]}
+axe connect {"axe":"4.10.3","violations":[],"review":["color-contrast"]}
+axe consent {"axe":"4.10.3","violations":[],"review":[]}
+axe adapted https://siwa-efcs-clinic.pages.dev {"axe":"4.10.3","violations":[],"review":[]}
+axe inspector {"axe":"4.10.3","violations":[],"review":["color-contrast"]}
+PASS | keyboard dialog, Escape, denial, selective consent, inspector, undo and focus return | https://siwa-efcs-clinic.pages.dev
+Reflow at 320 CSS px | measured width 320
+axe https://siwa-efcs-pharmacy.pages.dev {"axe":"4.10.3","violations":[],"review":[]}
+axe connect {"axe":"4.10.3","violations":[],"review":["color-contrast"]}
+axe consent {"axe":"4.10.3","violations":[],"review":[]}
+axe adapted https://siwa-efcs-pharmacy.pages.dev {"axe":"4.10.3","violations":[],"review":[]}
+axe inspector {"axe":"4.10.3","violations":[],"review":["color-contrast"]}
+PASS | keyboard dialog, Escape, denial, selective consent, inspector, undo and focus return | https://siwa-efcs-pharmacy.pages.dev
+Automated findings and reflow failures: 0
+Automated scope only. Incomplete rules require human review. No screen reader or WCAG certification.
+
+Source 76f7baf191e50e0c2e1100d85fbc3e16b8bca4b4
+Run https://github.com/SiwaTrade/siwa-ai/actions/runs/49446141825
