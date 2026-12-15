@@ -1,0 +1,119 @@
+name: Audit the Siwa AI release
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/audit-release.yml']
+permissions:
+  contents: read
+env:
+  SIWA_SOURCE_COMMIT: 76f7baf191e50e0c2e1100d85fbc3e16b8bca4b4
+  PASSPORT: https://siwa-efcs-passport.pages.dev
+  CLINIC: https://siwa-efcs-clinic.pages.dev
+  PHARMACY: https://siwa-efcs-pharmacy.pages.dev
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Check the source revision and run the unit tests
+        run: |
+          git diff --exit-code "$SIWA_SOURCE_COMMIT" HEAD -- src build.js vendor
+          git archive "$SIWA_SOURCE_COMMIT" src build.js vendor package.json > "$RUNNER_TEMP/release.tar"
+          mkdir pinned
+          tar xf "$RUNNER_TEMP/release.tar" -C pinned
+          node pinned/build.js --https "$PASSPORT" "$CLINIC" "$PHARMACY"
+          node --test --test-reporter=tap test/policy.test.js | tee test-results.txt
+        shell: bash
+      - name: Compare every public file to a clean build
+        run: node test/compare-release.mjs pinned/release
+      - uses: actions/checkout@v6
+        if: always()
+        with:
+          repository: cognizant-ai-labs/agentic-web
+          ref: bbd9712293abd9cb47142a9da3a5a60f4d977c56
+          path: official
+          persist-credentials: false
+      - name: Check public networks and cross-origin headers
+        if: always()
+        env:
+          SIWA_CHECKER: official/skills/agentify-website/scripts/check_partner.mjs
+        shell: bash
+        run: |
+          node check-live.mjs "$PASSPORT" "$CLINIC" "$PHARMACY"
+          echo "Additional check from pharmacy to passport --origin $PHARMACY" | tee -a live-results.txt
+          node "$SIWA_CHECKER" "$PASSPORT/siwa_ai" --origin "$PHARMACY" 2>&1 | tee -a live-results.txt
+          echo 'Additional check exit code 0' >> live-results.txt
+      - name: Install browser test tools
+        if: always()
+        run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.55.0 axe-core@4.10.3
+      - name: Keyboard, focus, narrow viewports and axe
+        if: always()
+        shell: bash
+        run: node test/access.mjs "$PASSPORT" "$CLINIC" "$PHARMACY" 2>&1 | tee accessibility-results.txt
+      - name: Chrome consent, provider fixtures and actual local inference
+        if: always()
+        run: |
+          node test/browser.mjs "$PASSPORT" "$CLINIC" "$PHARMACY"
+          cp browser-results.txt live-browser-results.txt
+      - name: Install Firefox and WebKit
+        if: always()
+        run: node node_modules/playwright-core/cli.js install --with-deps firefox webkit
+      - name: Firefox consent and storage
+        if: always()
+        run: SIWA_BROWSER=firefox node test/browser.mjs "$PASSPORT" "$CLINIC" "$PHARMACY"
+      - name: WebKit consent and storage
+        if: always()
+        run: SIWA_BROWSER=webkit node test/browser.mjs "$PASSPORT" "$CLINIC" "$PHARMACY"
+      - name: Record revision and run
+        if: always()
+        run: |
+          for f in live-results.txt test-results.txt accessibility-results.txt live-browser-results.txt firefox-results.txt webkit-results.txt release-hashes.txt; do
+            if [ -f "$f" ]; then
+              printf '\nSource %s\nRun https://github.com/%s/actions/runs/%s\n' "$SIWA_SOURCE_COMMIT" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> "$f"
+            fi
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-audit
+          path: |
+            release-hashes.txt
+            test-results.txt
+            live-results.txt
+            live-browser-results.txt
+            firefox-results.txt
+            webkit-results.txt
+            accessibility-results.txt
+  reports:
+    needs: audit
+    if: github.repository == 'SiwaTrade/siwa-ai' && github.ref == 'refs/heads/main' && github.actor == 'SiwaTrade'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-audit
+          path: reports
+      - name: Publish the seven evidence files from a passing audit
+        run: |
+          for f in live-results.txt test-results.txt accessibility-results.txt live-browser-results.txt firefox-results.txt webkit-results.txt release-hashes.txt; do
+            test -s "reports/$f"
+            cp "reports/$f" .
+            git add -- "$f"
+          done
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Record the public release audit for ${SIWA_SOURCE_COMMIT:0:10}"
+          git push origin HEAD:main
