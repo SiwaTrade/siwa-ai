@@ -6,7 +6,8 @@ export function attachAssistant(place,apply){
  const box=document.createElement('details')
  box.className='box assistant'
  box.innerHTML=`<summary>Find a setting with Siwa AI</summary>
- <p>Choose one of six goals. Your passport and form selections stay out of the model request.</p>
+ <p>Optional. You can save and share preferences without a model. For a suggestion, choose one of six goals. Your passport and form selections stay out of the request.</p>
+ <button type="button" class="full" id="chooseLocal">No API key? Choose On this device</button>
  <label for="goal">What would help?</label>
  <select id="goal">${goals.map((g,i)=>`<option value="${i}">${g}</option>`).join('')}</select>
  <label for="provider">Choose a provider and model</label>
@@ -16,20 +17,32 @@ export function attachAssistant(place,apply){
  <label for="apiKey">OpenRouter key</label><input type="password" id="apiKey" autocomplete="off" spellcheck="false" maxlength="250"></div>
  <button type="button" class="primary full" id="ask">Get suggestion</button>
  <p id="response" role="status"></p><button id="accept" class="full" hidden>Try suggestion</button>
+ <details id="report" hidden><summary>OpenRouter run summary</summary><p>Only counts, status and build information are included. Copy just the summary for a review.</p><pre id="receipt"></pre></details>
  <details><summary>Agent activity</summary><pre id="activity"></pre></details>`
- place.prepend(box)
+ if(config.site==='passport')place.append(box)
+ else place.firstElementChild.after(box)
  const el=id=>box.querySelector('#'+id)
  const status=t=>{el('response').textContent=t}
  const note=t=>{el('activity').textContent+=t+'\n'}
  function clear(){
   el('accept').hidden=true
   el('apiKey').value=''
+  el('activity').textContent=''
+  el('receipt').textContent=''
+  el('report').hidden=true
   status('')
  }
  el('provider').onchange=()=>{
   clear()
   el('byok').hidden=el('provider').value==='local'
   el('localNote').hidden=!el('byok').hidden
+  el('chooseLocal').hidden=el('byok').hidden
+ }
+ el('chooseLocal').onclick=()=>{
+  el('provider').value='local'
+  el('provider').onchange()
+  el('goal').focus()
+  status('On this device selected. Select Get suggestion to start the download.')
  }
  el('goal').onchange=clear
  window.addEventListener('pagehide',clear)
@@ -57,12 +70,16 @@ export function attachAssistant(place,apply){
    status('OpenRouter setup required. Enter a valid key or choose On this device above. No model started.')
    el('provider').focus();return
   }
-  const controls=['ask','provider','goal','apiKey'].map(el)
+  const controls=['ask','provider','goal','apiKey','chooseLocal'].map(el)
   controls.forEach(c=>c.disabled=true)
   status('Opening the reference runtime…')
   try{
    const {recommend}=await import('./agent.js')
-   const setting=await recommend({provider,index:Number(el('goal').value),key,note,progress:status,consent,signal:AbortSignal.timeout(360000)})
+   const report=counts=>{
+    el('receipt').textContent=JSON.stringify({at:new Date().toISOString(),site:config.site,source:config.revision||'unversioned',route:'openrouter/free',...counts},null,2)
+    el('report').hidden=false
+   }
+   const setting=await recommend({provider,report,index:Number(el('goal').value),key,note,progress:status,consent,signal:AbortSignal.timeout(360000)})
    status(fields[setting][0]+'. '+fields[setting][1])
    el('accept').hidden=false
    el('accept').textContent=config.site==='passport'?'Preview this change':'Try this change'

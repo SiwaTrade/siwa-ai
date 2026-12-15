@@ -63,7 +63,7 @@ function passport(){
   const [label,help,icon]=fields[k]
   return `<label class="row" for="${k}">${badge(icon)}<span class="grow"><strong>${label}</strong><small id="d-${k}">${help}</small></span><input type="checkbox" role="switch" id="${k}" aria-label="${label}" aria-describedby="d-${k}"></label>`
  }).join('')
- main.innerHTML=head('Your access passport','Choose how you want to use the web. Share only the settings you approve.')+`<div class="grid"><section class="box settings"><div class="line"><h2>Preferences</h2><button id="reset" class="quiet">Reset</button></div>
+ main.innerHTML=head('Your access passport','Save your preferences once in this browser. Choose what to share with each site. No diagnosis or API key required.')+`<div class="grid"><section class="box settings"><div class="line"><h2>Preferences</h2><button id="reset" class="quiet">Reset</button></div>
  <div class="size"><div class="line">${badge('type')}<label for="scale" class="grow"><strong>Text size</strong></label><output for="scale" id="percent"></output></div><div class="range"><span aria-hidden="true">A</span><input id="scale" type="range" min="0" max="4" step="1"><b aria-hidden="true">A</b></div></div>
  ${toggles}<div class="savebar"><button id="save" class="primary">${i('save')} Save passport</button><span id="status"></span></div></section>
  <aside><section class="box sample">${banner()}<div class="sampleBody"><div class="line"><h2>Live preview</h2><span class="eyebrow">${i('clinic')} Clinic</span></div><div id="sample" class="adaptive"></div></div></section>
@@ -144,6 +144,15 @@ else if(site==='passport'&&['sites','privacy'].includes(route))other(route)
 else if(site==='passport')passport()
 else partner()
 if(previewNote)main.insertAdjacentHTML('beforeend',`<footer>${previewNote}</footer>`)
+if(/^[a-f0-9]{40}$/.test(config.revision)){
+ const footer=document.createElement('footer')
+ const link=document.createElement('a')
+ link.href='https://github.com/SiwaTrade/siwa-ai/tree/'+config.revision
+ link.textContent='Source '+config.revision.slice(0,10)
+ link.rel='noreferrer'
+ footer.append('Siwa AI · ',link)
+ main.after(footer)
+}
 $('.skip').onclick=e=>{e.preventDefault();main.focus()}
 window.addEventListener('hashchange',()=>{if(location.hash!=='#main')location.reload()})
 function partner(){
@@ -153,7 +162,7 @@ function partner(){
  $('header').innerHTML=`<div class="wrap bar"><a class="brand" href="${url(site)}">${badge(site)}${names[site]}</a><a href="${url('passport')}">Siwa AI passport</a></div>`
  main.innerHTML=head(clinic?'Book a visit':'Plan a pickup','Fictional demo · No personal details, real orders or appointments.')+`<div class="grid partner">
  <div><div id="hint" role="status"></div><section class="box content adaptive" id="task"></section></div>
- <aside><section class="box content"><div class="line">${logo}</div><p id="info">Bring your saved preferences to this site.</p>
+ <aside><section class="box content"><div class="line">${logo}</div><p id="info" role="status">Choose which settings to share with ${names[site]}. Review what arrived in the Privacy inspector.</p>
  <button id="connect" class="primary full">Use Siwa AI</button><button class="full" id="undo" hidden>Undo changes</button>
  <button id="inspect" class="full">${i('shield')} Privacy inspector</button>
  <p class="note" id="summary" aria-live="polite">No preferences received.</p></section>
@@ -204,7 +213,7 @@ function partner(){
  attachAssistant($('aside'),patch=>{sdk.dispatch('apply',{...settings,...patch});$('#undo').hidden=false;events('User accepted model suggestion');$('#stage').focus()})
  $('#connect').onclick=()=>{
   if(pending)return
-  modal('Connect to Siwa AI?',`<p>Open <strong>${config.hosts.passport}</strong> to review display preferences for ${names[site]}.</p><p>If you share settings, this page will load the passport’s public agent files and apply your choices. You can undo the changes.</p><div class="actions"><button id="cancel">Cancel</button><button id="review" class="primary">Review settings</button></div>`)
+  modal('Connect to Siwa AI?',`<p>Open <strong>${config.hosts.passport}</strong> to review display preferences for ${names[site]}.</p><p>Only the settings you approve will be sent. You can undo the display changes. Sharing does not start a model.</p><div class="actions"><button id="cancel">Cancel</button><button id="review" class="primary">Review settings</button></div>`)
   $('#cancel').onclick=()=>dialog.close()
   $('#review').onclick=async()=>{
    dialog.close();pending=true;$('#connect').disabled=true
@@ -218,7 +227,7 @@ function partner(){
     $('#summary').textContent=count+(count===1?' preference':' preferences')+' received on the last approval.'
     $('#stage').focus()
    }catch(err){$('#info').textContent='Connection stopped. '+err.message}
-   finally{pending=false;$('#connect').disabled=false}
+   finally{pending=false;$('#connect').disabled=false;if(document.activeElement===document.body)$('#connect').focus()}
   }
  }
  $('#undo').onclick=()=>{

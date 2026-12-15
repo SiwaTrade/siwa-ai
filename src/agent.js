@@ -65,7 +65,24 @@ class ClassifierEngine extends Engine{
   return {...compiled,llm:{baseUrl:localRouter,mock:false,publisherFunded:false,chat}}
  }
 }
-export async function recommend({index,provider='byok',key='',note,progress,consent,signal}){
+// Generate a new object from fixed fields. Never copy request text, provider
+// output, request IDs, credentials, trace objects or exception messages.
+export function summarizeRun(events,accepted){
+ const done=events.filter(e=>e.phase==='end')
+ const models=done.filter(e=>e.kind==='model_call')
+ const ok=done.filter(e=>e.status==='ok')
+ return {
+  validSuggestion:accepted===true,
+  modelCalls:models.length,
+  modelRepliesWithId:models.filter(e=>e.status==='ok'&&e.verifiedReal===true&&e.mock===false).length,
+  streamTextEvents:events.filter(e=>e.phase==='update'&&e.kind==='model_call'&&typeof e.streamChunk==='string'&&e.streamChunk.length>0).length,
+  catalogReads:ok.filter(e=>e.kind==='tool'&&e.tool===readTool).length,
+  specialistsCompleted:ok.filter(e=>e.kind==='agent'&&['reader','layout'].includes(e.agent)).length,
+  peerCallsCompleted:ok.filter(e=>e.kind==='remote_call').length,
+  httpErrors:[...new Set(models.map(e=>e.httpStatus).filter(n=>Number.isInteger(n)&&n>=400&&n<=599))]
+ }
+}
+export async function recommend({index,provider='byok',key='',note,progress,consent,signal,report}){
  const goal=goals[index]
  if(!goal||!Number.isInteger(index))throw Error('Choose a public goal.')
  const route=routeFor(provider,key)
@@ -76,17 +93,19 @@ export async function recommend({index,provider='byok',key='',note,progress,cons
  note('Selected router | '+route.router+' | '+route.model)
  engine.trace.note('inference_selection',{router:route.router,model:route.model,provider})
  engine.goal=goal
- let denied=false
+ let denied=false,accepted=false
+ const allowedNames=new Set(['clinic_guide','pharmacy_guide','access_guide','reader','layout',readTool,peerTool])
+ const publicName=name=>allowedNames.has(name)?name:'other'
  engine.onConsent=async info=>{
   if(signal.aborted||info.kind!=='network'||info.peerOrigin!==new URL(config.hosts.passport).host)return 'decline'
   denied=!(await consent(info))
   return denied?'decline':'allow'
  }
  engine.trace.addEventListener('event',({detail:e})=>{
-  if(e.phase==='start'&&e.kind==='agent')note('Agent · '+e.agent)
-  if(e.phase==='start'&&e.kind==='tool')note('Tool · '+e.tool)
-  if(e.phase==='start'&&e.kind==='model_call'&&key)note('Streaming · '+e.model)
-  if(e.phase==='end'&&e.status==='error')note('Failed · '+e.kind)
+  if(e.phase==='start'&&e.kind==='agent')note('Agent · '+publicName(e.agent))
+  if(e.phase==='start'&&e.kind==='tool')note('Tool · '+publicName(e.tool))
+  if(e.phase==='start'&&e.kind==='model_call'&&key)note('Streaming · '+route.model)
+  if(e.phase==='end'&&e.status==='error')note('Failed · '+(['agent','tool','model_call','run','remote_call'].includes(e.kind)?e.kind:'operation'))
  })
  let tokens=0,model
  engine.onAnswerDelta=()=>progress('Received '+(++tokens)+' response chunks')
@@ -114,11 +133,13 @@ export async function recommend({index,provider='byok',key='',note,progress,cons
   if(denied||engine.trace.events.some(e=>e.phase==='end'&&e.status==='error'))stop()
   const result=readChoice(reply)
   note('Suggested · '+result)
+  accepted=true
   return result
  }finally{
   model?.close()
   engine.resetHistory()
   engine.byokKey=''
   if(engine.top?.llm)engine.top.llm.apiKey=''
+  if(!local)report?.(summarizeRun(engine.trace.events,accepted))
  }
 }

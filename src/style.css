@@ -97,6 +97,9 @@ dialog p,dialog h3{margin-top:14px}
 pre{padding:15px;background:#f1f4fa;border-radius:10px;font-size:.94rem;overflow-wrap:anywhere;white-space:pre-wrap}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:25px;width:max-content;max-width:90%;padding:14px 22px;background:#171d35;color:white;border-radius:13px;box-shadow:0 6px 20px #181c351a;pointer-events:none}
 footer{font-size:.9rem;color:var(--muted);text-align:center;padding-top:28px}
+body>footer{padding:0 1rem 2rem}
+footer a{display:inline-block;padding:.55rem .25rem}
+.assistant #chooseLocal{border-color:var(--p);color:var(--p);background:var(--soft);margin-top:0}
 [data-scale="1.25"]{font-size:1.25rem}
 [data-scale="1.5"]{font-size:1.5rem}
 [data-scale="1.75"]{font-size:1.75rem}
@@ -125,3 +128,6 @@ footer{font-size:.9rem;color:var(--muted);text-align:center;padding-top:28px}
 .assistant pre,dialog pre{overflow-wrap:anywhere;white-space:pre-wrap}
 
 .assistant code{overflow-wrap:anywhere}
+
+.partner .assistant{margin-bottom:0}
+aside>.try+.assistant{margin:18px 0 0}
