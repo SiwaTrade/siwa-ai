@@ -1,7 +1,7 @@
-Browser test 2026-12-15T02:31:36.803Z | https://siwa-efcs-passport.pages.dev | https://siwa-efcs-clinic.pages.dev | https://siwa-efcs-pharmacy.pages.dev
+Browser test 2026-12-15T13:39:53.759Z | https://siwa-efcs-passport.pages.dev | https://siwa-efcs-clinic.pages.dev | https://siwa-efcs-pharmacy.pages.dev
 Distinct origins: 3
 Engine firefox 141.0 | linux
-Source 76f7baf191e50e0c2e1100d85fbc3e16b8bca4b4
+Source f49b96487b720ae7a3722e858ef01afd4cff5213
 PASS | passport is stored on the passport origin
 PASS | no saved passport in storage at https://siwa-efcs-clinic.pages.dev
 Declined without display fields https://siwa-efcs-clinic.pages.dev
@@ -18,5 +18,5 @@ PASS | missing default key blocked before requests, no local fallback
 PASS | explicit on-device button switches provider without inference or downloads
 PASS | firefox consent, storage, partial approval and undo
 
-Source 76f7baf191e50e0c2e1100d85fbc3e16b8bca4b4
-Run https://github.com/SiwaTrade/siwa-ai/actions/runs/49447195598
+Source f49b96487b720ae7a3722e858ef01afd4cff5213
+Run https://github.com/SiwaTrade/siwa-ai/actions/runs/49553033913

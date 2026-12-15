@@ -1,7 +1,7 @@
-Siwa AI | HTTPS | 2026-12-15T02:30:03.211Z v22.23.5
+Siwa AI | HTTPS | 2026-12-15T13:38:13.646Z v22.23.5
 Scope: three distinct HTTPS origins
 Cognizant bbd9712293abd9cb47142a9da3a5a60f4d977c56 | SHA-256 7f6bf1aa7947f2dee3129a16ef6a57548bfaae81b8d851d59ad1cb20c289f145
-Run https://github.com/SiwaTrade/siwa-ai/actions/runs/49447195598
+Run https://github.com/SiwaTrade/siwa-ai/actions/runs/49553033913
 
 node check_partner.mjs https://siwa-efcs-passport.pages.dev/siwa_ai --origin https://siwa-efcs-clinic.pages.dev
 Partner network: https://siwa-efcs-passport.pages.dev/siwa_ai
@@ -132,5 +132,5 @@ WARNING: The bridge page at https://siwa-efcs-passport.pages.dev/bridge/action-b
 OK: https://siwa-efcs-passport.pages.dev/siwa_ai can be called from https://siwa-efcs-pharmacy.pages.dev.
 Additional check exit code 0
 
-Source 76f7baf191e50e0c2e1100d85fbc3e16b8bca4b4
-Run https://github.com/SiwaTrade/siwa-ai/actions/runs/49447195598
+Source f49b96487b720ae7a3722e858ef01afd4cff5213
+Run https://github.com/SiwaTrade/siwa-ai/actions/runs/49553033913

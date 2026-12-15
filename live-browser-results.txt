@@ -1,7 +1,7 @@
-Browser test 2026-12-15T02:30:27.260Z | https://siwa-efcs-passport.pages.dev | https://siwa-efcs-clinic.pages.dev | https://siwa-efcs-pharmacy.pages.dev
+Browser test 2026-12-15T13:38:32.598Z | https://siwa-efcs-passport.pages.dev | https://siwa-efcs-clinic.pages.dev | https://siwa-efcs-pharmacy.pages.dev
 Distinct origins: 3
 Engine chrome 158.0.8127.88 | linux
-Source 76f7baf191e50e0c2e1100d85fbc3e16b8bca4b4
+Source f49b96487b720ae7a3722e858ef01afd4cff5213
 PASS | passport is stored on the passport origin
 PASS | no saved passport in storage at https://siwa-efcs-clinic.pages.dev
 Declined without display fields https://siwa-efcs-clinic.pages.dev
@@ -18,8 +18,29 @@ PASS | missing default key blocked before requests, no local fallback
 PASS | explicit on-device button switches provider without inference or downloads
 PASS | sanitized failure summary, simulated HTTP 401
 PASS | synthetic BYOK request intercepted with HTTP 401, no local fallback, no key in visible trace or web storage. Not a live provider call.
-Synthetic HTTP 200 only | {"at":"2026-12-15T02:30:30.599Z","site":"passport","source":"76f7baf191e50e0c2e1100d85fbc3e16b8bca4b4","route":"openrouter/free","validSuggestion":true,"modelCalls":4,"modelRepliesWithId":4,"streamTextEvents":2,"catalogReads":1,"specialistsCompleted":1,"peerCallsCompleted":0,"httpErrors":[]}
+Synthetic HTTP 200 only | {"at":"2026-12-15T13:38:37.337Z","site":"passport","source":"f49b96487b720ae7a3722e858ef01afd4cff5213","route":"openrouter/free","validSuggestion":true,"modelCalls":4,"modelRepliesWithId":4,"streamTextEvents":2,"catalogReads":1,"specialistsCompleted":1,"peerCallsCompleted":0,"httpErrors":[]}
 PASS | synthetic streaming and tool delegation only. No real OpenRouter service or key used.
+PASS | https://siwa-efcs-clinic.pages.dev | declined agent permission, caller only, no peer context
+PASS | intercepted model | clinic -> siwa_ai | observed Engine contexts (synthetic preferences only) [{"site":"clinic","keys":["access_needs","health_notes"],"subset":{"text_scale":1.25,"large_targets":true},"synthetic":true},{"site":"siwa_ai","keys":["access_needs"],"subset":{"text_scale":1.25,"large_targets":true},"synthetic":false}]
+Inspector (field names only)
+Local rule | clinic → access_needs allowed
+Local rule | health_notes excluded (synthetic)
+A separate permission controls each peer run.
+Caller sly_data | access_needs + health_notes (synthetic)
+remote_call | access_needs <redacted> | health_notes excluded (synthetic)
+sly_data_accepted | access_needs returned to the caller
+PASS | https://siwa-efcs-clinic.pages.dev | after Undo, both subsequent context key lists are empty
+PASS | https://siwa-efcs-pharmacy.pages.dev | declined agent permission, caller only, no peer context
+PASS | intercepted model | pharmacy -> siwa_ai | observed Engine contexts (synthetic preferences only) [{"site":"pharmacy","keys":["access_needs","health_notes"],"subset":{"plain_language":true},"synthetic":true},{"site":"siwa_ai","keys":["access_needs"],"subset":{"plain_language":true},"synthetic":false}]
+Inspector (field names only)
+Local rule | pharmacy → access_needs allowed
+Local rule | health_notes excluded (synthetic)
+A separate permission controls each peer run.
+Caller sly_data | access_needs + health_notes (synthetic)
+remote_call | access_needs <redacted> | health_notes excluded (synthetic)
+sly_data_accepted | access_needs returned to the caller
+PASS | https://siwa-efcs-pharmacy.pages.dev | after Undo, both subsequent context key lists are empty
+PASS | 34 intercepted synthetic streaming request bodies checked. No private envelope names, marker, 1.25 scale or key in model bodies. No real API call.
 https://siwa-efcs-passport.pages.dev
 Selected router | browser://siwa-local | Xenova/flan-t5-small
 Agent · access_guide
@@ -33,33 +54,55 @@ Larger buttons. Give taps and clicks more room.
 PASS | peer permission displayed on https://siwa-efcs-clinic.pages.dev
 https://siwa-efcs-clinic.pages.dev
 Selected router | browser://siwa-local | Xenova/flan-t5-small
+Caller sly_data | access_needs + health_notes (synthetic)
 Agent · clinic_guide
 Tool · website_list_supported_settings
 FLAN-T5 | decoder scores -0.91 / 0.669 / -0.216 / 0.108 / -0.319 / -0.138
 Word overlap | 0 / 1 / 0 / 0 / 0 / 0
 Tool · siwa_ai
+remote_call | access_needs <redacted> | health_notes excluded (synthetic)
 Agent · access_guide
 Tool · website_list_supported_settings
 Tool · reader
 Agent · reader
+sly_data_accepted | access_needs returned to the caller
 Suggested · plain_language
 Plain language. Use familiar words for complex labels.
 PASS | both caller and peer executed public metadata reads
+PASS | real FLAN-T5 on device | clinic -> siwa_ai | observed Engine contexts (synthetic preferences only) [{"site":"clinic","keys":["access_needs","health_notes"],"subset":{"text_scale":1.25,"large_targets":true},"synthetic":true},{"site":"siwa_ai","keys":["access_needs"],"subset":{"text_scale":1.25,"large_targets":true},"synthetic":false}]
+Inspector (field names only)
+Local rule | clinic → access_needs allowed
+Local rule | health_notes excluded (synthetic)
+A separate permission controls each peer run.
+Caller sly_data | access_needs + health_notes (synthetic)
+remote_call | access_needs <redacted> | health_notes excluded (synthetic)
+sly_data_accepted | access_needs returned to the caller
 PASS | peer permission displayed on https://siwa-efcs-pharmacy.pages.dev
 https://siwa-efcs-pharmacy.pages.dev
 Selected router | browser://siwa-local | Xenova/flan-t5-small
+Caller sly_data | access_needs + health_notes (synthetic)
 Agent · pharmacy_guide
 Tool · website_list_supported_settings
 FLAN-T5 | decoder scores 0.388 / -0.487 / 0.392 / 0.184 / -0.414 / -1.423
 Word overlap | 0 / 0 / 1 / 0 / 0 / 0
 Tool · siwa_ai
+remote_call | access_needs <redacted> | health_notes excluded (synthetic)
 Agent · access_guide
 Tool · website_list_supported_settings
 Tool · layout
 Agent · layout
+sly_data_accepted | access_needs returned to the caller
 Suggested · step_by_step
 One step at a time. Break longer forms into short steps.
 PASS | both caller and peer executed public metadata reads
+PASS | real FLAN-T5 on device | pharmacy -> siwa_ai | observed Engine contexts (synthetic preferences only) [{"site":"pharmacy","keys":["access_needs","health_notes"],"subset":{"plain_language":true},"synthetic":true},{"site":"siwa_ai","keys":["access_needs"],"subset":{"plain_language":true},"synthetic":false}]
+Inspector (field names only)
+Local rule | pharmacy → access_needs allowed
+Local rule | health_notes excluded (synthetic)
+A separate permission controls each peer run.
+Caller sly_data | access_needs + health_notes (synthetic)
+remote_call | access_needs <redacted> | health_notes excluded (synthetic)
+sly_data_accepted | access_needs returned to the caller
 https://siwa-efcs-passport.pages.dev
 Selected router | browser://siwa-local | Xenova/flan-t5-small
 Agent · access_guide
@@ -95,5 +138,5 @@ Observed large_targets, plain_language, step_by_step, text_scale, reduced_motion
 PASS | actual on-device model, read tool, delegation and visitor acceptance
 PASS | chrome consent, storage, partial approval and undo
 
-Source 76f7baf191e50e0c2e1100d85fbc3e16b8bca4b4
-Run https://github.com/SiwaTrade/siwa-ai/actions/runs/49447195598
+Source f49b96487b720ae7a3722e858ef01afd4cff5213
+Run https://github.com/SiwaTrade/siwa-ai/actions/runs/49553033913

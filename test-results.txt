@@ -5,67 +5,67 @@ TAP version 13
 # Subtest: empty permission list blocks all context
 ok 1 - empty permission list blocks all context
   ---
-  duration_ms: 1.144483
+  duration_ms: 2.576315
   type: 'test'
   ...
 # Subtest: medical data, injected nested strings and invalid values are discarded
 ok 2 - medical data, injected nested strings and invalid values are discarded
   ---
-  duration_ms: 0.22513
+  duration_ms: 0.303887
   type: 'test'
   ...
 # Subtest: share only the selected fields
 ok 3 - share only the selected fields
   ---
-  duration_ms: 0.083326
+  duration_ms: 0.153005
   type: 'test'
   ...
 # Subtest: reject inherited properties
 ok 4 - reject inherited properties
   ---
-  duration_ms: 0.132879
+  duration_ms: 0.259444
   type: 'test'
   ...
 # Subtest: require correct window, origin, type and request ID
 ok 5 - require correct window, origin, type and request ID
   ---
-  duration_ms: 0.561642
+  duration_ms: 0.843543
   type: 'test'
   ...
 # Subtest: unknown rewrite cannot change a medical or numerical instruction
 ok 6 - unknown rewrite cannot change a medical or numerical instruction
   ---
-  duration_ms: 0.133209
+  duration_ms: 0.174184
   type: 'test'
   ...
 # Subtest: reference network rejects unknown tool references
 ok 7 - reference network rejects unknown tool references
   ---
-  duration_ms: 1.122742
+  duration_ms: 1.730898
   type: 'test'
   ...
 # Subtest: display actions reject unknown fields, invalid values and unsupported commands
 ok 8 - display actions reject unknown fields, invalid values and unsupported commands
   ---
-  duration_ms: 0.351006
+  duration_ms: 0.552379
   type: 'test'
   ...
 # Subtest: passport public manifest, network and links return CORS
 ok 9 - passport public manifest, network and links return CORS
   ---
-  duration_ms: 33.486491
+  duration_ms: 63.777462
   type: 'test'
   ...
 # Subtest: clinic public manifest, network and links return CORS
 ok 10 - clinic public manifest, network and links return CORS
   ---
-  duration_ms: 7.233573
+  duration_ms: 12.450979
   type: 'test'
   ...
 # Subtest: pharmacy public manifest, network and links return CORS
 ok 11 - pharmacy public manifest, network and links return CORS
   ---
-  duration_ms: 7.732018
+  duration_ms: 17.771237
   type: 'test'
   ...
 # clinic simulated decision bodies [{"type":"decision","approved":false},{"type":"decision","approved":true,"access_needs":{"text_scale":1.5,"large_targets":true}}]
@@ -77,96 +77,126 @@ ok 11 - pharmacy public manifest, network and links return CORS
 # Subtest: local phrase service rejects an untrusted origin
 ok 12 - local phrase service rejects an untrusted origin
   ---
-  duration_ms: 1.832535
+  duration_ms: 3.226016
   type: 'test'
   ...
 # Subtest: clinic simulated browser windows + zero-fetch profile path + deny and approve
 ok 13 - clinic simulated browser windows + zero-fetch profile path + deny and approve
   ---
-  duration_ms: 2.25403
+  duration_ms: 4.024758
   type: 'test'
   ...
 # Subtest: pharmacy simulated browser windows + zero-fetch profile path + deny and approve
 ok 14 - pharmacy simulated browser windows + zero-fetch profile path + deny and approve
   ---
-  duration_ms: 1.810403
+  duration_ms: 2.891312
   type: 'test'
   ...
 # Subtest: approved local phrase call returns only reviewed wording
 ok 15 - approved local phrase call returns only reviewed wording
   ---
-  duration_ms: 5.379055
+  duration_ms: 10.486725
   type: 'test'
   ...
 # Subtest: passport uses the pinned Engine, real OpenRouter route and a bounded loop
 ok 16 - passport uses the pinned Engine, real OpenRouter route and a bounded loop
   ---
-  duration_ms: 12.018279
+  duration_ms: 16.198086
   type: 'test'
   ...
 # Subtest: clinic uses the pinned Engine, real OpenRouter route and a bounded loop
 ok 17 - clinic uses the pinned Engine, real OpenRouter route and a bounded loop
   ---
-  duration_ms: 9.542585
+  duration_ms: 14.284999
   type: 'test'
   ...
 # Subtest: pharmacy uses the pinned Engine, real OpenRouter route and a bounded loop
 ok 18 - pharmacy uses the pinned Engine, real OpenRouter route and a bounded loop
   ---
-  duration_ms: 9.878923
+  duration_ms: 15.664761
   type: 'test'
   ...
 # Subtest: constrained model adapter requires the site receipt and respects model output
 ok 19 - constrained model adapter requires the site receipt and respects model output
   ---
-  duration_ms: 1.686798
+  duration_ms: 2.718879
   type: 'test'
   ...
 # Subtest: untrusted model prose cannot become a display action
 ok 20 - untrusted model prose cannot become a display action
   ---
-  duration_ms: 0.692095
+  duration_ms: 0.736684
   type: 'test'
   ...
 # Subtest: public site action reveals only names of supported settings
 ok 21 - public site action reveals only names of supported settings
   ---
-  duration_ms: 0.610326
+  duration_ms: 0.629123
   type: 'test'
   ...
 # Subtest: no provider selection means OpenRouter and a missing key stops before inference
 ok 22 - no provider selection means OpenRouter and a missing key stops before inference
   ---
-  duration_ms: 0.885406
+  duration_ms: 0.94353
   type: 'test'
   ...
 # Subtest: bridge offers public setting names only, no profile or writable action
 ok 23 - bridge offers public setting names only, no profile or writable action
   ---
-  duration_ms: 1.021174
+  duration_ms: 0.915086
   type: 'test'
   ...
 # Subtest: provider summary never echoes raw events, text, identity or key material
 ok 24 - provider summary never echoes raw events, text, identity or key material
   ---
-  duration_ms: 0.477142
+  duration_ms: 0.362636
   type: 'test'
   ...
 # Subtest: invalid source revision is rejected before files are generated
 ok 25 - invalid source revision is rejected before files are generated
   ---
-  duration_ms: 0.351672
+  duration_ms: 0.261788
   type: 'test'
   ...
-1..25
-# tests 25
+# Subtest: clinic uses the published rule to pass only the approved subset
+ok 26 - clinic uses the published rule to pass only the approved subset
+  ---
+  duration_ms: 4.651695
+  type: 'test'
+  ...
+# Subtest: clinic fails closed if a rule is missing or expanded
+ok 27 - clinic fails closed if a rule is missing or expanded
+  ---
+  duration_ms: 1.97836
+  type: 'test'
+  ...
+# Subtest: pharmacy uses the published rule to pass only the approved subset
+ok 28 - pharmacy uses the published rule to pass only the approved subset
+  ---
+  duration_ms: 1.524423
+  type: 'test'
+  ...
+# Subtest: pharmacy fails closed if a rule is missing or expanded
+ok 29 - pharmacy fails closed if a rule is missing or expanded
+  ---
+  duration_ms: 1.605383
+  type: 'test'
+  ...
+# Subtest: peer evidence requires matching remote and acceptance events and never copies values
+ok 30 - peer evidence requires matching remote and acceptance events and never copies values
+  ---
+  duration_ms: 0.501265
+  type: 'test'
+  ...
+1..30
+# tests 30
 # suites 0
-# pass 25
+# pass 30
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 359.620967
+# duration_ms 603.462628
 
-Source 76f7baf191e50e0c2e1100d85fbc3e16b8bca4b4
-Run https://github.com/SiwaTrade/siwa-ai/actions/runs/49447195598
+Source f49b96487b720ae7a3722e858ef01afd4cff5213
+Run https://github.com/SiwaTrade/siwa-ai/actions/runs/49553033913

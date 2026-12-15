@@ -1,23 +1,24 @@
-HTTPS release comparison | 2026-12-15T02:29:58.974Z
-Source 76f7baf191e50e0c2e1100d85fbc3e16b8bca4b4
+HTTPS release comparison | 2026-12-15T13:38:08.222Z
+Source f49b96487b720ae7a3722e858ef01afd4cff5213
 Excludes the hosting rule file _headers. Each listed SHA-256 covers response bytes after HTTP decompression.
-https://siwa-efcs-passport.pages.dev 62/62
+https://siwa-efcs-passport.pages.dev 63/63
 MATCH 6cfddc40b79ec36f2d9f7c7cd297519cfcc6481e6cdfad1cc98ce3e0ff361ba8 https://siwa-efcs-passport.pages.dev/.well-known/nsdeploy-agent.json
 MATCH 4b0a93a05df7c1aa2576ff154107e207ee3fd045587c16f107c59cec74b208cb https://siwa-efcs-passport.pages.dev/.well-known/nsdeploy.json
 MATCH 726ca17e8ab440dffdb0ab711f95f03bbb65ac86b66887f4c2ae713a67b20dc3 https://siwa-efcs-passport.pages.dev/agent-manifest.json
 MATCH 6cfddc40b79ec36f2d9f7c7cd297519cfcc6481e6cdfad1cc98ce3e0ff361ba8 https://siwa-efcs-passport.pages.dev/agent-mcp.json
-MATCH 5a5bc4ef5dc07dd9f5611c82865a39b8db97d26f1840038b803c53bc39b99395 https://siwa-efcs-passport.pages.dev/agent.js
-MATCH 4da115a7a18d0d410aec6d43ce646b47917c270a36e54c8d04aac2e5e249f39e https://siwa-efcs-passport.pages.dev/app.js
-MATCH d6f7b32926838a6696429c244b02decd2eeba4671bcb0fb1d43a8d77d10ec026 https://siwa-efcs-passport.pages.dev/assistant-ui.js
+MATCH 9641ea3651efc88b2262aeb20ac19949cdad2a81dd7c4ca6a9d7d0ca79f7295d https://siwa-efcs-passport.pages.dev/agent.js
+MATCH 9c62d0a81970c6e1e247f352ad0819d50dbe5d7c77b8308cf390c581be8ce253 https://siwa-efcs-passport.pages.dev/app.js
+MATCH d2165352302f562922d4510681656c808706340946adc49b8908f1be1172321b https://siwa-efcs-passport.pages.dev/assistant-ui.js
 MATCH eeb33a3db01f0165e652ac07449d7a14b65ce07438301632ab8e58e3bda552a3 https://siwa-efcs-passport.pages.dev/bridge/action-bridge.html -> https://siwa-efcs-passport.pages.dev/bridge/action-bridge
 MATCH b23960b319ddc358af34ac022c886e94198452a0852f22a24bfdadd14c86cfa6 https://siwa-efcs-passport.pages.dev/bridge/agent-manifest.json
 MATCH 7c8f6c2fc7dd10ffed503db0ceca31517c8ddba6a772b29a6f17c3863701655d https://siwa-efcs-passport.pages.dev/bridge/bridge-actions.js
-MATCH 59d0b35d235d88c0fe6f50daf084e04e8c54b44a17164948c2b9eb0fa40164d8 https://siwa-efcs-passport.pages.dev/config.js
+MATCH b4107b4a83903a86a5ae29255a653a869206aa31cb556beaeb644633d1c8d14a https://siwa-efcs-passport.pages.dev/config.js
 MATCH 0a66f5759ad85db077b100b89814da26a7dc338520100dda634bc085a89e15cd https://siwa-efcs-passport.pages.dev/glossary.js
 MATCH a0c610993992655d4b5883b4a8af52209d83d24770c926fc4f43ba6927a5b48f https://siwa-efcs-passport.pages.dev/
 MATCH e0a6fd596b0fdbabeb72bf641fd95a00b02e946549d006e07682a2253aab3060 https://siwa-efcs-passport.pages.dev/links.json
 MATCH 4d7700ba631571c187acc6e83e7e12b7e040eee7c5934c71d824b8839536f1b2 https://siwa-efcs-passport.pages.dev/mark.svg
 MATCH 478743b60f77b21be3f472e77e94ea0494fa911ee19ba0d9632bc82959359975 https://siwa-efcs-passport.pages.dev/model-worker.js
+MATCH b2768c13a91f50cdf2309d137c39c81813b505436466ba324ac80010693a757d https://siwa-efcs-passport.pages.dev/permission.js
 MATCH 6b2d1b265298fb83f4142800b20c7882c0862c002563771f59b321be069a1ffa https://siwa-efcs-passport.pages.dev/policy.js
 MATCH 4f2f7e141f01bd6606c599b5329d805480c0def0a0000cadc3c128cf2c4f75cc https://siwa-efcs-passport.pages.dev/public-actions.js
 MATCH 05c4e805e366a69beba9cb0b530eda18e7ea9c8bf8cc5535c73307e9b2d7f422 https://siwa-efcs-passport.pages.dev/recommender.js
@@ -64,25 +65,26 @@ MATCH 85eb8f8d240f14dfd19240602488eee9a34b10fb6c925356c5d17f7f76ae70ce https://s
 MATCH ae9b0115c6273a794e31303a5a0f616e09a25be5e0e671e00a6b36632eecc0bd https://siwa-efcs-passport.pages.dev/siwa_ai.hocon
 MATCH c5a9a208a7c9bf4e30357d660fca193cc6dc36bc982bd81ce7935b874a33a5e1 https://siwa-efcs-passport.pages.dev/siwa_ai.network.json
 MATCH 422f1e80d53911676198dc5c019559a86aea589dd033e403fec80a2e7303e526 https://siwa-efcs-passport.pages.dev/style.css
-https://siwa-efcs-clinic.pages.dev 62/62
+https://siwa-efcs-clinic.pages.dev 63/63
 MATCH a0a09dfb0e5196b6af2e7fe54c8ca9ee16ae5ad9254d3a248161ad416093fd82 https://siwa-efcs-clinic.pages.dev/.well-known/nsdeploy-agent.json
 MATCH 5ac05d1d4561dc5c8414b31ce4de4904865f72698341272ddc6453b47b1a72d2 https://siwa-efcs-clinic.pages.dev/.well-known/nsdeploy.json
 MATCH 734effd5e40f1ccbd439d4ebb6cae55481c5d9eecfb1aca99e3735e930caff10 https://siwa-efcs-clinic.pages.dev/agent-manifest.json
 MATCH a0a09dfb0e5196b6af2e7fe54c8ca9ee16ae5ad9254d3a248161ad416093fd82 https://siwa-efcs-clinic.pages.dev/agent-mcp.json
-MATCH 5a5bc4ef5dc07dd9f5611c82865a39b8db97d26f1840038b803c53bc39b99395 https://siwa-efcs-clinic.pages.dev/agent.js
-MATCH 4da115a7a18d0d410aec6d43ce646b47917c270a36e54c8d04aac2e5e249f39e https://siwa-efcs-clinic.pages.dev/app.js
-MATCH d6f7b32926838a6696429c244b02decd2eeba4671bcb0fb1d43a8d77d10ec026 https://siwa-efcs-clinic.pages.dev/assistant-ui.js
+MATCH 9641ea3651efc88b2262aeb20ac19949cdad2a81dd7c4ca6a9d7d0ca79f7295d https://siwa-efcs-clinic.pages.dev/agent.js
+MATCH 9c62d0a81970c6e1e247f352ad0819d50dbe5d7c77b8308cf390c581be8ce253 https://siwa-efcs-clinic.pages.dev/app.js
+MATCH d2165352302f562922d4510681656c808706340946adc49b8908f1be1172321b https://siwa-efcs-clinic.pages.dev/assistant-ui.js
 MATCH eeb33a3db01f0165e652ac07449d7a14b65ce07438301632ab8e58e3bda552a3 https://siwa-efcs-clinic.pages.dev/bridge/action-bridge.html -> https://siwa-efcs-clinic.pages.dev/bridge/action-bridge
 MATCH 2a9ee65e2e82d792981adc174628ba85478903fa3f1131d8a0ba92d9830b72af https://siwa-efcs-clinic.pages.dev/bridge/agent-manifest.json
 MATCH 7c8f6c2fc7dd10ffed503db0ceca31517c8ddba6a772b29a6f17c3863701655d https://siwa-efcs-clinic.pages.dev/bridge/bridge-actions.js
 MATCH 1ed84acf8a9ef33ac898007e2fe53e0379dbedf22e7790b738740b17e5957dd7 https://siwa-efcs-clinic.pages.dev/clinic.hocon
 MATCH 1e6a343987353b18221121b05c2e2da2871b99e0272f6ba6036354da8e5ea3fd https://siwa-efcs-clinic.pages.dev/clinic.network.json
-MATCH c9a3fddb32859cc5d115d29aa4efe5b99c3912f7db3d9c46cf1f93ece2e0029f https://siwa-efcs-clinic.pages.dev/config.js
+MATCH e49d0c89975d6d943330de75e0ee2939031d0b4cbb252217d50f6d679ff61d4e https://siwa-efcs-clinic.pages.dev/config.js
 MATCH 0a66f5759ad85db077b100b89814da26a7dc338520100dda634bc085a89e15cd https://siwa-efcs-clinic.pages.dev/glossary.js
 MATCH a0c610993992655d4b5883b4a8af52209d83d24770c926fc4f43ba6927a5b48f https://siwa-efcs-clinic.pages.dev/
 MATCH 016f716c658a335e97b00c5082b0691e25b52a8c6e421d56c2c2fd4870c2aceb https://siwa-efcs-clinic.pages.dev/links.json
 MATCH 4d7700ba631571c187acc6e83e7e12b7e040eee7c5934c71d824b8839536f1b2 https://siwa-efcs-clinic.pages.dev/mark.svg
 MATCH 478743b60f77b21be3f472e77e94ea0494fa911ee19ba0d9632bc82959359975 https://siwa-efcs-clinic.pages.dev/model-worker.js
+MATCH b2768c13a91f50cdf2309d137c39c81813b505436466ba324ac80010693a757d https://siwa-efcs-clinic.pages.dev/permission.js
 MATCH 6b2d1b265298fb83f4142800b20c7882c0862c002563771f59b321be069a1ffa https://siwa-efcs-clinic.pages.dev/policy.js
 MATCH 4f2f7e141f01bd6606c599b5329d805480c0def0a0000cadc3c128cf2c4f75cc https://siwa-efcs-clinic.pages.dev/public-actions.js
 MATCH 05c4e805e366a69beba9cb0b530eda18e7ea9c8bf8cc5535c73307e9b2d7f422 https://siwa-efcs-clinic.pages.dev/recommender.js
@@ -127,23 +129,24 @@ MATCH a766f18afe05e98813d1f7dfd66f3bb94082a1a46a851db6bf24b18218421202 https://s
 MATCH 7af171a63243d1dc9257f40c234c4a67760898505f37ffcae18474cec3d64361 https://siwa-efcs-clinic.pages.dev/runtime/web-crypto.js
 MATCH 85eb8f8d240f14dfd19240602488eee9a34b10fb6c925356c5d17f7f76ae70ce https://siwa-efcs-clinic.pages.dev/siwa.js
 MATCH 422f1e80d53911676198dc5c019559a86aea589dd033e403fec80a2e7303e526 https://siwa-efcs-clinic.pages.dev/style.css
-https://siwa-efcs-pharmacy.pages.dev 62/62
+https://siwa-efcs-pharmacy.pages.dev 63/63
 MATCH 06f7f8730d81a976a1de188894cca8145416c6f4370c02ad5cc936cc7032f71d https://siwa-efcs-pharmacy.pages.dev/.well-known/nsdeploy-agent.json
 MATCH 2233b3cb6ce2e4f898a139fdb9e4f44742ebd77173b2967e4f8f26c0fb7186be https://siwa-efcs-pharmacy.pages.dev/.well-known/nsdeploy.json
 MATCH 43b66c49bf741cfbc5f18a8a82ecc2a3b01a0fa9e8a462c217897e04663a667a https://siwa-efcs-pharmacy.pages.dev/agent-manifest.json
 MATCH 06f7f8730d81a976a1de188894cca8145416c6f4370c02ad5cc936cc7032f71d https://siwa-efcs-pharmacy.pages.dev/agent-mcp.json
-MATCH 5a5bc4ef5dc07dd9f5611c82865a39b8db97d26f1840038b803c53bc39b99395 https://siwa-efcs-pharmacy.pages.dev/agent.js
-MATCH 4da115a7a18d0d410aec6d43ce646b47917c270a36e54c8d04aac2e5e249f39e https://siwa-efcs-pharmacy.pages.dev/app.js
-MATCH d6f7b32926838a6696429c244b02decd2eeba4671bcb0fb1d43a8d77d10ec026 https://siwa-efcs-pharmacy.pages.dev/assistant-ui.js
+MATCH 9641ea3651efc88b2262aeb20ac19949cdad2a81dd7c4ca6a9d7d0ca79f7295d https://siwa-efcs-pharmacy.pages.dev/agent.js
+MATCH 9c62d0a81970c6e1e247f352ad0819d50dbe5d7c77b8308cf390c581be8ce253 https://siwa-efcs-pharmacy.pages.dev/app.js
+MATCH d2165352302f562922d4510681656c808706340946adc49b8908f1be1172321b https://siwa-efcs-pharmacy.pages.dev/assistant-ui.js
 MATCH eeb33a3db01f0165e652ac07449d7a14b65ce07438301632ab8e58e3bda552a3 https://siwa-efcs-pharmacy.pages.dev/bridge/action-bridge.html -> https://siwa-efcs-pharmacy.pages.dev/bridge/action-bridge
 MATCH b3d6d936c08b7548d9cb3ae3176ad4f14ae06537416ce60de8d329ed01b6fcc3 https://siwa-efcs-pharmacy.pages.dev/bridge/agent-manifest.json
 MATCH 7c8f6c2fc7dd10ffed503db0ceca31517c8ddba6a772b29a6f17c3863701655d https://siwa-efcs-pharmacy.pages.dev/bridge/bridge-actions.js
-MATCH efc1584d7187abed6471119fae2c24e1ea628cfcc7af3722fd6c26e59d1e020f https://siwa-efcs-pharmacy.pages.dev/config.js
+MATCH 582a0709d5a07413b21a9527cc522652c0798c2233bfeb9ceb1406fca3dfcd25 https://siwa-efcs-pharmacy.pages.dev/config.js
 MATCH 0a66f5759ad85db077b100b89814da26a7dc338520100dda634bc085a89e15cd https://siwa-efcs-pharmacy.pages.dev/glossary.js
 MATCH a0c610993992655d4b5883b4a8af52209d83d24770c926fc4f43ba6927a5b48f https://siwa-efcs-pharmacy.pages.dev/
 MATCH afa64260f4d07e91768e19cf7763bc858fb8c4ef0b33e078dc4136d209ead66a https://siwa-efcs-pharmacy.pages.dev/links.json
 MATCH 4d7700ba631571c187acc6e83e7e12b7e040eee7c5934c71d824b8839536f1b2 https://siwa-efcs-pharmacy.pages.dev/mark.svg
 MATCH 478743b60f77b21be3f472e77e94ea0494fa911ee19ba0d9632bc82959359975 https://siwa-efcs-pharmacy.pages.dev/model-worker.js
+MATCH b2768c13a91f50cdf2309d137c39c81813b505436466ba324ac80010693a757d https://siwa-efcs-pharmacy.pages.dev/permission.js
 MATCH c0a93e662cba23d6ff31096b856d5373129bf110bd57d62a5d9f1d31e7c75742 https://siwa-efcs-pharmacy.pages.dev/pharmacy.hocon
 MATCH ec9e9159f208b57373faa71f072c169ba5b88b1a26a52d1e35f0364100e5a5a5 https://siwa-efcs-pharmacy.pages.dev/pharmacy.network.json
 MATCH 6b2d1b265298fb83f4142800b20c7882c0862c002563771f59b321be069a1ffa https://siwa-efcs-pharmacy.pages.dev/policy.js
@@ -192,5 +195,5 @@ MATCH 85eb8f8d240f14dfd19240602488eee9a34b10fb6c925356c5d17f7f76ae70ce https://s
 MATCH 422f1e80d53911676198dc5c019559a86aea589dd033e403fec80a2e7303e526 https://siwa-efcs-pharmacy.pages.dev/style.css
 Mismatches or failed fetches: 0
 
-Source 76f7baf191e50e0c2e1100d85fbc3e16b8bca4b4
-Run https://github.com/SiwaTrade/siwa-ai/actions/runs/49447195598
+Source f49b96487b720ae7a3722e858ef01afd4cff5213
+Run https://github.com/SiwaTrade/siwa-ai/actions/runs/49553033913

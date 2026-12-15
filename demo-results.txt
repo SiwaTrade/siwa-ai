@@ -1,6 +1,6 @@
 Chrome 158.0.8127.88 | browser measurements of selected elements at default zoom, DPR 1
 Banner 1280px SPAN minimum sampled white text contrast 10.05 from 359 ink pixels
-Banner 1280px B minimum sampled white text contrast 4.98 from 2188 ink pixels
+Banner 1280px B minimum sampled white text contrast 4.97 from 2188 ink pixels
 Banner 1280px SMALL minimum sampled white text contrast 6.37 from 693 ink pixels
 Banner 640px SPAN minimum sampled white text contrast 10.32 from 360 ink pixels
 Banner 640px B minimum sampled white text contrast 7.86 from 2202 ink pixels
@@ -14,16 +14,16 @@ Banner 320px SMALL minimum sampled white text contrast 5.25 from 680 ink pixels
 Connection dialog minimum CSS text contrast among 6 visible headings, paragraphs, buttons or preformatted blocks: 6.46
 PASS | closing permission window shares nothing and allows a retry
 Connection dialog minimum CSS text contrast among 6 visible headings, paragraphs, buttons or preformatted blocks: 6.46
-Inspector minimum CSS text contrast among 8 visible headings, paragraphs, buttons or preformatted blocks: 6.46
+Inspector minimum CSS text contrast among 12 visible headings, paragraphs, buttons or preformatted blocks: 6.46
 PASS | https://siwa-efcs-clinic.pages.dev empty selection disabled, approved {"access_needs":{"text_scale":1.25,"large_targets":true}}
 PASS | reload clears receipt and changes, two missed choices prompt an offer, accepted step view finishes the practice task
 Connection dialog minimum CSS text contrast among 6 visible headings, paragraphs, buttons or preformatted blocks: 6.46
-Inspector minimum CSS text contrast among 8 visible headings, paragraphs, buttons or preformatted blocks: 6.46
+Inspector minimum CSS text contrast among 12 visible headings, paragraphs, buttons or preformatted blocks: 6.46
 PASS | https://siwa-efcs-pharmacy.pages.dev empty selection disabled, approved {"access_needs":{"plain_language":true}}
 PASS | reload clears receipt and changes, two missed choices prompt an offer, accepted step view finishes the practice task
 PASS | only GET requests to the three demo origins were observed throughout this scenario
 Selected contrast checks requiring attention []
 These samples do not cover every style, image, interaction, viewport, zoom level or assistive technology.
 
-Source 76f7baf191e50e0c2e1100d85fbc3e16b8bca4b4
-Run https://github.com/SiwaTrade/siwa-ai/actions/runs/49447195598
+Source f49b96487b720ae7a3722e858ef01afd4cff5213
+Run https://github.com/SiwaTrade/siwa-ai/actions/runs/49553033913
