@@ -6,9 +6,17 @@ Open the [passport](https://siwa-efcs-passport.pages.dev/), [clinic](https://siw
 
 The Chrome test saves synthetic preferences once. On each recipient it checks for a missing passport in that origin's storage and observes the actual decision message from the passport. It compares the message with a known expected subset and the inspector, excluding the one-time request ID. The refusal case must contain no display settings. An automated test also checks that the peer consent prompt appears before the test accepts it.
 
+## Private agent context
+
+1. Save the default passport. Share text size and larger buttons at the clinic. At the pharmacy, share only plain language. Open each **Privacy inspector** before using the assistant. At this point only the local rule has run.
+2. Choose **Try the agent check**, **On this device** and **Get suggestion**. Decline the separate peer prompt. No peer context should be created. Start a new run and allow it once. The permission lists only the settings this site received.
+3. Compare the recorded caller and peer contexts in [the Chrome log](live-browser-results.txt). The [test observer](test/sly-data.mjs) records the Engine's inputs on each side before checking the UI. It uses sample preferences in a fresh browser. The caller gets those preferences and a synthetic control. The peer must get only `access_needs` with exactly the approved subset.
+4. Compare the redacted `remote_call` and the correlated `sly_data_accepted` event. The inspector keeps the original popup payload separate. Undo and run again. Neither network should receive private keys. The intercepted provider test covers this last step.
+5. Inspect the check for private field names, the test control, scale and synthetic key in intercepted model request bodies. It checks those markers only. Supported setting names are public. The real on-device model and the simulated provider stream are separate parts of the suite. OpenRouter with a real key remains unverified.
+
 ## Release check
 
-Use the Cloudflare links above. The production footer must link to [76f7baf191](https://github.com/SiwaTrade/siwa-ai/tree/76f7baf191e50e0c2e1100d85fbc3e16b8bca4b4) on all three pages. The [audit](.github/workflows/audit-release.yml) builds the pinned GitHub revision and compares served files byte by byte via SHA-256. It checks the public index at the root URL, follows the same-origin bridge redirect, and excludes Cloudflare's configuration file from the digest list. A later documentation commit is expected. An application change requires a new source revision, three fresh builds, three uploads, a new pin and a passing audit.
+Use the Cloudflare links above. The production footer must link to [f49b96487b](https://github.com/SiwaTrade/siwa-ai/tree/f49b96487b720ae7a3722e858ef01afd4cff5213) on all three pages. The [audit](.github/workflows/audit-release.yml) builds the pinned GitHub revision and compares served files byte by byte via SHA-256. It checks the public index at the root URL, follows the same-origin bridge redirect, and excludes Cloudflare's configuration file from the digest list. A later documentation commit is expected. An application change requires a new source revision, three fresh builds, three uploads, a new pin and a passing audit.
 
 ## OpenRouter test boundaries
 
@@ -28,7 +36,8 @@ In the [demo test](test/demo.mjs), each site receives a different approved subse
 
 ### Independently inspect the result
 
-- [Source used by all three footers](https://github.com/SiwaTrade/siwa-ai/tree/76f7baf191e50e0c2e1100d85fbc3e16b8bca4b4)
+- [Source used by all three footers](https://github.com/SiwaTrade/siwa-ai/tree/f49b96487b720ae7a3722e858ef01afd4cff5213)
+- [Private agent context release audit](https://github.com/SiwaTrade/siwa-ai/actions/runs/49553033913)
 - [Initial passing run on the compatible Linux image](https://github.com/SiwaTrade/siwa-ai/actions/runs/49446141825)
 - [Expanded run including the two different permissions](https://github.com/SiwaTrade/siwa-ai/actions/runs/49447195598)
 - [Digests](release-hashes.txt) · [Cognizant](live-results.txt) · [Chrome](live-browser-results.txt) · [Firefox](firefox-results.txt) · [WebKit](webkit-results.txt) · [Axe and keyboard](accessibility-results.txt) · [Demo and contrast](demo-results.txt) · [Unit suite](test-results.txt)
