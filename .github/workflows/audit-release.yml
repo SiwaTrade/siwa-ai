@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/audit-release.yml']
+    paths: ['.github/workflows/audit-release.yml', 'test/demo.mjs', 'test/access.mjs', 'test/browser.mjs', 'test/compare-release.mjs', 'test/policy.test.js']
 permissions:
   contents: read
 env:
