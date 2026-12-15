@@ -3,11 +3,11 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/audit-release.yml', 'test/demo.mjs', 'test/access.mjs', 'test/browser.mjs', 'test/compare-release.mjs', 'test/policy.test.js']
+    paths: ['.github/workflows/audit-release.yml', 'test/demo.mjs', 'test/access.mjs', 'test/browser.mjs', 'test/sly-data.mjs', 'test/compare-release.mjs', 'test/policy.test.js']
 permissions:
   contents: read
 env:
-  SIWA_SOURCE_COMMIT: 76f7baf191e50e0c2e1100d85fbc3e16b8bca4b4
+  SIWA_SOURCE_COMMIT: f49b96487b720ae7a3722e858ef01afd4cff5213
   PASSPORT: https://siwa-efcs-passport.pages.dev
   CLINIC: https://siwa-efcs-clinic.pages.dev
   PHARMACY: https://siwa-efcs-pharmacy.pages.dev
