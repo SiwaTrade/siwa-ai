@@ -54,11 +54,15 @@ jobs:
           echo 'Additional check exit code 0' >> live-results.txt
       - name: Install browser test tools
         if: always()
-        run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.55.0 axe-core@4.10.3
+        run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.55.0 axe-core@4.10.3 pngjs@7.0.0
       - name: Keyboard, focus, narrow viewports and axe
         if: always()
         shell: bash
         run: node test/access.mjs "$PASSPORT" "$CLINIC" "$PHARMACY" 2>&1 | tee accessibility-results.txt
+      - name: Different choices per site, closed windows, local offers and contrast samples
+        if: always()
+        shell: bash
+        run: node test/demo.mjs "$PASSPORT" "$CLINIC" "$PHARMACY" 2>&1 | tee demo-results.txt
       - name: Chrome consent, provider fixtures and actual local inference
         if: always()
         run: |
@@ -76,7 +80,7 @@ jobs:
       - name: Record revision and run
         if: always()
         run: |
-          for f in live-results.txt test-results.txt accessibility-results.txt live-browser-results.txt firefox-results.txt webkit-results.txt release-hashes.txt; do
+          for f in live-results.txt test-results.txt accessibility-results.txt demo-results.txt live-browser-results.txt firefox-results.txt webkit-results.txt release-hashes.txt; do
             if [ -f "$f" ]; then
               printf '\nSource %s\nRun https://github.com/%s/actions/runs/%s\n' "$SIWA_SOURCE_COMMIT" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> "$f"
             fi
@@ -93,6 +97,7 @@ jobs:
             firefox-results.txt
             webkit-results.txt
             accessibility-results.txt
+            demo-results.txt
   reports:
     needs: audit
     if: github.repository == 'SiwaTrade/siwa-ai' && github.ref == 'refs/heads/main' && github.actor == 'SiwaTrade'
@@ -106,9 +111,9 @@ jobs:
         with:
           name: release-audit
           path: reports
-      - name: Publish the seven evidence files from a passing audit
+      - name: Publish the eight evidence files from a passing audit
         run: |
-          for f in live-results.txt test-results.txt accessibility-results.txt live-browser-results.txt firefox-results.txt webkit-results.txt release-hashes.txt; do
+          for f in live-results.txt test-results.txt accessibility-results.txt demo-results.txt live-browser-results.txt firefox-results.txt webkit-results.txt release-hashes.txt; do
             test -s "reports/$f"
             cp "reports/$f" .
             git add -- "$f"
