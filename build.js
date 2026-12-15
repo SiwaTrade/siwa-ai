@@ -10,6 +10,8 @@ export const origins=Object.fromEntries(names.map((n,i)=>[n,'http://127.0.0.1:'+
 const schema={type:'object',properties:{request:{type:'string',description:'Accessibility goal without personal information'}},required:['request'],additionalProperties:false}
 const node=(name,description,instructions,tools)=>({name,function:{description,parameters:schema},instructions,tools})
 export function build(dir=join(here,process.env.SIWA_TEST?'test-dist':'dist'),hosts=origins,pages=false){
+ const revision=hosts===origins||pages?'':process.env.SIWA_SOURCE_COMMIT||''
+ if(revision&&!/^[a-f0-9]{40}$/.test(revision))throw Error('SIWA_SOURCE_COMMIT must be a full source commit SHA')
  if(hosts!==origins){
   for(const site of names){
    const u=new URL(hosts[site])
@@ -24,7 +26,7 @@ export function build(dir=join(here,process.env.SIWA_TEST?'test-dist':'dist'),ho
   const write=(file,body)=>writeFileSync(join(target,file),body+'\n')
   const json=(f,obj)=>write(f,JSON.stringify(obj,null,2))
   for(const f of readdirSync(join(here,'src')))copyFileSync(join(here,'src',f),join(target,f))
-  write('config.js','export const config='+JSON.stringify({site,hosts,pages,local:hosts===origins}))
+  write('config.js','export const config='+JSON.stringify({site,hosts,pages,local:hosts===origins,revision}))
   const peer=hosts.passport+'/siwa_ai'
   const description=home?'Suggest a reversible reading or interaction preference.':'Assist with an accessible fictional '+site+' visit.'
   const sample_queries=['I need larger buttons to tap.','I want simpler words on the page.']
