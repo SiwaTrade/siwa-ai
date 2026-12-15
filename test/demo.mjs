@@ -29,7 +29,14 @@ async function banner(width){
  await page.setViewportSize({width,height:860})
  const art=page.locator('.art')
  const before=PNG.sync.read(await art.screenshot())
- const behind=PNG.sync.read(await art.screenshot({style:'.art>span, .art>b, .art>small {visibility:hidden!important}'}))
+ // A screenshot stylesheet is ignored by the deployed content policy.
+ // Hide only the letters in the isolated measurement page, preserving layout.
+ const lettering=art.locator(':scope > span, :scope > b, :scope > small')
+ assert.equal(await lettering.count(),3)
+ await lettering.evaluateAll(nodes=>nodes.forEach(n=>n.style.visibility='hidden'))
+ assert.ok(await lettering.first().isHidden())
+ const behind=PNG.sync.read(await art.screenshot())
+ await lettering.evaluateAll(nodes=>nodes.forEach(n=>n.style.removeProperty('visibility')))
  const spans=await art.evaluate(el=>{
   const rect=el.getBoundingClientRect()
   return [...el.querySelectorAll(':scope>span,:scope>b,:scope>small')].map(t=>{
@@ -47,7 +54,7 @@ async function banner(width){
    min=Math.min(min,contrast([255,255,255],rgb))
    pixels++
   }
-  assert.ok(pixels>0)
+  assert.ok(pixels>0,'No foreground samples for '+name+' at '+width)
   console.log('Banner '+width+'px '+name+' minimum sampled white text contrast '+min.toFixed(2)+' from '+pixels+' ink pixels')
   if(min<(name==='B'?3:4.5))problems.push('banner '+width+' '+name)
  }
@@ -66,7 +73,9 @@ try{
  await page.goto(passport+'/')
  await page.waitForSelector('#save')
  await page.evaluate(()=>document.fonts.ready)
- for(const width of [1280,640,375,320])await banner(width)
+ for(const width of [1280,640,375,320]){
+  try{await banner(width)}catch(e){problems.push('Measurement failed at '+width+' '+e.message);console.log(e.message)}
+ }
  await page.setViewportSize({width:1280,height:800})
  await page.click('#save')
  await page.getByText('Saved on this device',{exact:true}).waitFor()
