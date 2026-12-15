@@ -1,5 +1,6 @@
 import {safeName} from './runtime/runner.js'
 import {Engine} from './runtime/engine.js'
+import {checkPolicy,privateInput,observeBoundary} from './permission.js'
 import {config} from './config.js'
 import {goals,loadModel,readChoice} from './recommender.js'
 
@@ -82,11 +83,14 @@ export function summarizeRun(events,accepted){
   httpErrors:[...new Set(models.map(e=>e.httpStatus).filter(n=>Number.isInteger(n)&&n>=400&&n<=599))]
  }
 }
-export async function recommend({index,provider='byok',key='',note,progress,consent,signal,report}){
+export async function recommend({index,provider='byok',key='',note,progress,consent,signal,report,grant=null,stillValid=()=>false,receipt=()=>{}}){
  const goal=goals[index]
  if(!goal||!Number.isInteger(index))throw Error('Choose a public goal.')
  const route=routeFor(provider,key)
  const local=provider==='local'
+ const scope=grant&&config.site!=='passport'?privateInput(grant):null
+ const publish=line=>{note(line);receipt(line)}
+ const observe=scope?observeBoundary(publish):null
  const Runtime=local?ClassifierEngine:Engine
  const engine=new Runtime({originUrl:config.hosts[config.site],byokKey:key,routerOverride:route.router,
   sandboxWorkerUrl:new URL('./runtime/sandbox-worker.js',import.meta.url).href})
@@ -98,10 +102,13 @@ export async function recommend({index,provider='byok',key='',note,progress,cons
  const publicName=name=>allowedNames.has(name)?name:'other'
  engine.onConsent=async info=>{
   if(signal.aborted||info.kind!=='network'||info.peerOrigin!==new URL(config.hosts.passport).host)return 'decline'
-  denied=!(await consent(info))
+  if(denied||scope&&!stillValid())return 'decline'
+  denied=!(await consent(info,scope?Object.keys(scope.access_needs):[]))||signal.aborted||!!(scope&&!stillValid())
+  if(denied&&scope)publish('Peer permission declined or expired. No private fields passed to the peer.')
   return denied?'decline':'allow'
  }
  engine.trace.addEventListener('event',({detail:e})=>{
+  observe?.(e)
   if(e.phase==='start'&&e.kind==='agent')note('Agent · '+publicName(e.agent))
   if(e.phase==='start'&&e.kind==='tool')note('Tool · '+publicName(e.tool))
   if(e.phase==='start'&&e.kind==='model_call'&&key)note('Streaming · '+route.model)
@@ -110,7 +117,9 @@ export async function recommend({index,provider='byok',key='',note,progress,cons
  let tokens=0,model
  engine.onAnswerDelta=()=>progress('Received '+(++tokens)+' response chunks')
  try{
-  await engine.loadTop()
+  const {validation}=await engine.loadTop()
+  if(scope&&validation.errors.length)stop()
+  if(scope)checkPolicy(engine.top.network,config.site,scope)
   if(engine.top.llm.baseUrl!==route.router||engine.top.llm.mock)stop()
   if(!local&&engine.callerModel()!==route.model)stop()
   if(local){
@@ -127,8 +136,17 @@ export async function recommend({index,provider='byok',key='',note,progress,cons
   }
   signal.throwIfAborted()
   progress('Running the agent network…')
-  // Only a fixed public question. The agent never sees a profile or a form.
-  const reply=await engine.run(goal)
+  // Send the unfiltered two-field test envelope to the real caller loop.
+  // The runner independently applies the caller rule before Session.invoke.
+  // The model only sees the public goal, tool schemas and public results.
+  if(scope){
+   if(!stillValid())stop()
+   publish('Caller sly_data | access_needs + health_notes (synthetic)')
+  }
+  const reply=await engine.run(goal,scope?{slyData:scope}:{})
+  if(scope&&!stillValid())stop()
+  if(scope&&!engine.trace.events.some(e=>e.kind==='remote_call'&&e.phase==='start')&&!denied)
+   publish('No peer call observed. No transfer verified.')
   signal.throwIfAborted()
   if(denied||engine.trace.events.some(e=>e.phase==='end'&&e.status==='error'))stop()
   const result=readChoice(reply)

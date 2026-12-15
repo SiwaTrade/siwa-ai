@@ -127,7 +127,7 @@ function consent(){
  offer(requester,nonce,(origin,send)=>{
   const prefs=read(),keys=active(prefs||{})
   main.innerHTML=`<section class="box content"><h1>${prefs?'Share preferences?':'No passport yet'}</h1><p><strong>${names[requester]}</strong><br>${origin}</p>
-  <p>${prefs?'Select what this site can use until reload. Your other settings stay here.':'Save your passport in Siwa AI, then reconnect.'}</p>
+  <p>${prefs?'Select what this site can use until reload. Other settings stay here. A separate prompt asks before a peer network can use these choices.':'Save your passport in Siwa AI, then reconnect.'}</p>
   ${keys.map(k=>`<label class="permission"><input type="checkbox" value="${k}" checked>${fields[k][0]} · ${describe(k,prefs[k])}</label>`).join('')}
   ${prefs&&!keys.length?'<p>You have no active changes to share.</p>':''}
   <div class="actions"><button id="deny">Decline</button>${keys.length?'<button id="allow" class="primary">Share selected</button>':''}</div></section>`
@@ -168,8 +168,8 @@ function partner(){
  <p class="note" id="summary" aria-live="polite">No preferences received.</p></section>
  <a class="destination ${otherSite}" href="${url(otherSite)}">${badge(otherSite)}<div><strong>Try ${names[otherSite]}</strong><small>Separate permission request</small></div></a>
  <section class="box content"><h2>Word help</h2><p>Explain an Indonesian form label.</p><div class="actions"><button id="nik">NIK</button><button id="faskes">Faskes</button></div><p id="meaning" aria-live="polite"></p></section></aside></div>`
- let settings=base,step=0,done=false,misses=0,offered=false,received=null,pending=false
- const choices=[null,null],trace=[]
+ let settings=base,step=0,done=false,misses=0,offered=false,received=null,grant=null,pending=false
+ const choices=[null,null],trace=[],privateLog=[]
  const task=$('#task'),events=s=>trace.push(s)
  const labels=clinic?['eligibility','consultation']:['location','collection']
  const options=[clinic?['New visitor','Returning visitor']:['Menteng','Senayan'],['9:00 AM','10:30 AM','2:00 PM']]
@@ -210,34 +210,60 @@ function partner(){
   }
  }
  render()
- attachAssistant($('aside'),patch=>{sdk.dispatch('apply',{...settings,...patch});$('#undo').hidden=false;events('User accepted model suggestion');$('#stage').focus()})
+ const showAssistant=attachAssistant($('aside'),patch=>{sdk.dispatch('apply',{...settings,...patch});$('#undo').hidden=false;events('User accepted model suggestion');$('#stage').focus()},
+  ()=>grant,line=>{
+   if(line.startsWith('Caller sly_data'))privateLog.splice(3)
+   privateLog.push(line)
+   if(dialog.open&&$('#proof'))$('#proof').textContent=privateLog.slice(-10).join('\n')
+  })
  $('#connect').onclick=()=>{
   if(pending)return
   modal('Connect to Siwa AI?',`<p>Open <strong>${config.hosts.passport}</strong> to review display preferences for ${names[site]}.</p><p>Only the settings you approve will be sent. You can undo the display changes. Sharing does not start a model.</p><div class="actions"><button id="cancel">Cancel</button><button id="review" class="primary">Review settings</button></div>`)
   $('#cancel').onclick=()=>dialog.close()
   $('#review').onclick=async()=>{
+   let checking=false
    dialog.close();pending=true;$('#connect').disabled=true
+   if(grant)privateLog.push('New review started. Previous context disabled.')
+   grant=null
    $('#info').textContent='Waiting for the passport window…'
    try{
     const plan=await connect(site,events)
     if(!plan){events('Declined · no settings shared');$('#info').textContent='Request declined. No changes made.';return}
-    received=plan;sdk.dispatch('apply',plan);$('#hint').innerHTML='';$('#undo').hidden=false
+    checking=true
+    received=plan
+    privateLog.length=0
+    privateLog.push('Display choices received. Checking this site’s published policy.')
+    const {prepareSharing}=await import('./permission.js')
+    grant=await prepareSharing(plan)
+    privateLog.splice(0,privateLog.length,'Local rule | '+site+' → access_needs allowed','Local rule | health_notes excluded (synthetic)','A separate permission controls each peer run.')
+    sdk.dispatch('apply',grant);$('#hint').innerHTML='';$('#undo').hidden=false
     $('#info').textContent='Your selected preferences are active.'
     const count=Object.keys(plan).length
     $('#summary').textContent=count+(count===1?' preference':' preferences')+' received on the last approval.'
     $('#stage').focus()
-   }catch(err){$('#info').textContent='Connection stopped. '+err.message}
+   }catch(err){
+    if(checking){
+     grant=null
+     privateLog.splice(0,privateLog.length,'Policy unavailable or unexpected. Nothing applied or passed to an agent.')
+     $('#info').textContent='Could not verify the display policy. No new settings applied. Try again.'
+    }else $('#info').textContent='Connection stopped. '+err.message
+   }
    finally{pending=false;$('#connect').disabled=false;if(document.activeElement===document.body)$('#connect').focus()}
   }
  }
  $('#undo').onclick=()=>{
+  if(grant)privateLog.push('Undo cleared the context for future agent runs.')
+  grant=null
   sdk.dispatch('undo');events('Restored previous display')
   $('#undo').hidden=!active(settings).length
   $('#info').textContent='Previous display restored.';$('#connect').focus()
  }
  $('#inspect').onclick=()=>{
-  modal('Privacy inspector',`<p>Last approved settings via postMessage</p><pre id="payload"></pre><p>Only checked display fields are accepted. No diagnosis or form values are requested. Undo does not erase this receipt.</p><h3>Execution log</h3><pre id="trace"></pre><p>Runtime · Siwa AI local rules<br>Origin · ${location.origin}</p>`)
+  modal('Privacy inspector',`<p>Last approved settings via postMessage</p><pre id="payload"></pre><p>Undo restores the display. This receipt stays until reload.</p><h3>Agent privacy · sly_data</h3><p>The site adds a synthetic health_notes field to check its rule. No health information is requested. The peer runs here only with your permission.</p><pre id="proof" aria-live="polite"></pre><button id="inspectAgent" hidden>Try the agent check</button><h3>Execution log</h3><pre id="trace"></pre><p>Origin · ${location.origin}</p>`)
   $('#payload').textContent=received?JSON.stringify({access_needs:received},null,2):'No settings received.'
+  $('#proof').textContent=privateLog.slice(-10).join('\n')||'No approved context. No agent handoff to inspect.'
+  $('#inspectAgent').hidden=!grant
+  $('#inspectAgent').onclick=()=>{dialog.close();showAssistant()}
   $('#trace').textContent=trace.slice(-20).join('\n')||'No calls yet.'
  }
  for(const term of ['NIK','faskes'])$('#'+term.toLowerCase()).onclick=async()=>{

@@ -2,11 +2,11 @@ import {goals} from './recommender.js'
 import {fields} from './policy.js'
 import {config} from './config.js'
 
-export function attachAssistant(place,apply){
+export function attachAssistant(place,apply,current=()=>null,receipt=()=>{}){
  const box=document.createElement('details')
  box.className='box assistant'
  box.innerHTML=`<summary>Find a setting with Siwa AI</summary>
- <p>Optional. You can save and share preferences without a model. For a suggestion, choose one of six goals. Your passport and form selections stay out of the request.</p>
+ <p>Optional. You can save and share preferences without a model. For a suggestion, choose one of six goals. Your saved passport and form choices stay out of model prompts. Running a partner network requires separate permission.</p>
  <button type="button" class="full" id="chooseLocal">No API key? Choose On this device</button>
  <label for="goal">What would help?</label>
  <select id="goal">${goals.map((g,i)=>`<option value="${i}">${g}</option>`).join('')}</select>
@@ -47,12 +47,14 @@ export function attachAssistant(place,apply){
  el('goal').onchange=clear
  window.addEventListener('pagehide',clear)
  window.addEventListener('pageshow',()=>{el('provider').value='byok';el('provider').onchange()})
- function consent(info){
+ function consent(info,keys=[]){
   return new Promise(resolve=>{
    const d=document.createElement('dialog')
    d.setAttribute('aria-labelledby','peerTitle')
    d.innerHTML=`<h2 id="peerTitle">Use the Siwa AI network?</h2><p></p><pre></pre><button autofocus>Decline</button> <button class="primary">Allow once</button>`
-   d.querySelector('p').textContent='Load public agent files from '+config.hosts.passport+' and run this question here. No passport is shared.'
+   d.querySelector('p').textContent='Load public agent files from '+config.hosts.passport+' and run this question here. '+(keys.length?
+    'Allow its network to use these approved settings in this browser for this run only? '+keys.map(k=>fields[k][0]).join(', ')+'. Values stay outside the model prompt.':
+    'No display settings are included.')
    d.querySelector('pre').textContent=info.requestText
    d.querySelector('button').onclick=()=>d.close('no')
    d.querySelector('.primary').onclick=()=>d.close('yes')
@@ -62,6 +64,7 @@ export function attachAssistant(place,apply){
   })
  }
  el('ask').onclick=async()=>{
+  const grant=current()
   const provider=el('provider').value,cloud=provider==='byok',key=cloud?el('apiKey').value.trim():''
   clear()
   el('activity').textContent=''
@@ -79,7 +82,8 @@ export function attachAssistant(place,apply){
     el('receipt').textContent=JSON.stringify({at:new Date().toISOString(),site:config.site,source:config.revision||'unversioned',route:'openrouter/free',...counts},null,2)
     el('report').hidden=false
    }
-   const setting=await recommend({provider,report,index:Number(el('goal').value),key,note,progress:status,consent,signal:AbortSignal.timeout(360000)})
+   const setting=await recommend({provider,report,grant,stillValid:()=>current()===grant,receipt:line=>{if(current()===grant)receipt(line)},index:Number(el('goal').value),key,note,progress:status,consent,signal:AbortSignal.timeout(360000)})
+   if(current()!==grant)throw Error('Sharing changed. Try again.')
    status(fields[setting][0]+'. '+fields[setting][1])
    el('accept').hidden=false
    el('accept').textContent=config.site==='passport'?'Preview this change':'Try this change'
@@ -92,5 +96,10 @@ export function attachAssistant(place,apply){
    if(!cloud)note(String(e.message).slice(0,220))
    status('No suggestion available. No changes made. '+(cloud?'Check your key or try the on-device model.':'Check your connection or try OpenRouter.'))
   }finally{controls.forEach(c=>c.disabled=false)}
+ }
+ return ()=>{
+  box.open=true
+  if(!el('chooseLocal').disabled)(el('chooseLocal').hidden?el('goal'):el('chooseLocal')).focus()
+  else el('response').scrollIntoView({block:'center'})
  }
 }
