@@ -1,9 +1,14 @@
 // Optional, separate from the unit suite. Uses a clean Chromium context and a real
 // network connection. No account, model key or API token required.
-import {chromium} from 'playwright-core'
+import {chromium,firefox,webkit} from 'playwright-core'
 import assert from 'node:assert/strict'
 import {writeFileSync} from 'node:fs'
 const urls=process.argv.slice(2)
+const family=process.env.SIWA_BROWSER||'chrome'
+const engine={chrome:chromium,firefox,webkit}[family]
+assert.ok(engine)
+const version=process.env.SIWA_SOURCE_COMMIT
+
 let servers=[]
 if(!urls.length){
  const local=await import('../server.js')
@@ -21,21 +26,33 @@ try{
  const distinct=new Set(urls.map(u=>new URL(u).origin)).size
  record('Distinct origins: '+distinct)
  assert.equal(distinct,3,'This test requires three independent browser origins.')
- browser=await chromium.launch({channel:'chrome',headless:true})
+ browser=await engine.launch(family==='chrome'?{channel:'chrome',headless:true}:{headless:true})
+ record('Engine '+family+' '+browser.version()+' | '+process.platform)
+ if(version)record('Source '+version)
  const context=await browser.newContext()
  const page=await context.newPage()
  const posts=[]
  context.on('request',req=>{if(req.method()==='POST')posts.push(new URL(req.url()).origin)})
  page.on('pageerror',e=>record('Browser error: '+e.message.slice(0,140)))
  page.on('requestfailed',req=>record('Failed request: '+new URL(req.url()).hostname+' '+req.failure()?.errorText))
- await page.goto(passport+'/')
+ async function openSite(site){
+  await page.goto(site+'/')
+  await page.waitForSelector('main h1')
+  if(version){
+   const link=page.locator('body > footer a')
+   await link.waitFor({state:'visible'})
+   assert.equal(await link.getAttribute('href'),'https://github.com/SiwaTrade/siwa-ai/tree/'+version)
+   assert.equal(await link.innerText(),'Source '+version.slice(0,10))
+  }
+ }
+ await openSite(passport)
  await page.click('#save')
  await page.getByText('Saved on this device',{exact:true}).waitFor()
  const stored=()=>page.evaluate(()=>localStorage.getItem('siwa.passport.v1')!==null)
  assert.equal(await stored(),true)
  record('PASS | passport is stored on the passport origin')
  for(const site of [clinic,pharmacy]){
-  await page.goto(site+'/')
+  await openSite(site)
   assert.equal(await stored(),false)
   record('PASS | no saved passport in storage at '+site)
   // Observe the real decision envelope in a fresh browser with synthetic settings.
@@ -85,7 +102,7 @@ try{
  }
  assert.deepEqual(posts,[])
  record('Profile and consent path POST requests: 0')
- await page.goto(passport+'/')
+ await openSite(passport)
  await page.click('.assistant > summary')
  assert.equal(await page.inputValue('#provider'),'byok')
  const traffic=[]
@@ -96,7 +113,15 @@ try{
  assert.deepEqual(traffic,[])
  assert.equal(await page.isVisible('#accept'),false)
  record('PASS | missing default key blocked before requests, no local fallback')
+ await page.click('#chooseLocal')
+ assert.equal(await page.inputValue('#provider'),'local')
+ assert.equal(await page.isVisible('#apiKey'),false)
+ assert.equal(await page.isVisible('#localNote'),true)
+ assert.deepEqual(traffic,[])
+ record('PASS | explicit on-device button switches provider without inference or downloads')
+ await page.selectOption('#provider','byok')
  context.off('request',observe)
+ if(family==='chrome'){
  // No real key. Intercept a deliberately rejected request before it leaves Chrome.
  const synthetic='sk-or-'+crypto.randomUUID()
  const api='https://openrouter.ai/api/v1/chat/completions'
@@ -117,6 +142,11 @@ try{
  await page.click('#ask')
  await page.waitForSelector('#ask:enabled')
  assert.equal(calls,1)
+ const failedSummary=JSON.parse(await page.locator('#receipt').textContent())
+ assert.equal(failedSummary.validSuggestion,false)
+ assert.deepEqual(failedSummary.httpErrors,[401])
+ assert.ok(!JSON.stringify(failedSummary).includes(synthetic))
+ record('PASS | sanitized failure summary, simulated HTTP 401')
  assert.equal(await page.inputValue('#apiKey'),'')
  assert.equal(await page.isVisible('#accept'),false)
  const activity=await page.locator('#activity').textContent()
@@ -125,6 +155,33 @@ try{
  assert.equal(await page.evaluate(key=>[localStorage,sessionStorage].some(store=>Object.values(store).some(v=>v.includes(key))),synthetic),false)
  record('PASS | synthetic BYOK request intercepted with HTTP 401, no local fallback, no key in visible trace or web storage. Not a live provider call.')
  await context.unroute(api)
+ // A deterministic provider protocol fixture. This does not verify OpenRouter.
+ let simulated=0
+ await context.route(api,async route=>{
+  const req=route.request()
+  assert.equal(req.method(),'POST')
+  const {messages,tools,model,stream}=req.postDataJSON()
+  assert.ok(stream&&model==='openrouter/free')
+  const available=(tools||[]).map(t=>t.function.name)
+  const used=messages.filter(m=>m.role==='tool').map(m=>m.name)
+  const next=available.includes('layout')?['website_list_supported_settings','layout'].find(t=>available.includes(t)&&!used.includes(t)):null
+  simulated++
+  const delta=next?{tool_calls:[{index:0,type:'function',id:'call_'+simulated,function:{name:next,arguments:JSON.stringify(next==='layout'?{request:'I need bigger buttons.'}:{})}}]}:{content:'large_targets'}
+  const frame={model:'synthetic-protocol-fixture',choices:[{index:0,delta,finish_reason:next?'tool_calls':'stop'}]}
+  await route.fulfill({status:200,contentType:'text/event-stream',body:'data: '+JSON.stringify(frame)+'\n\ndata: [DONE]\n\n'})
+ })
+ await page.fill('#apiKey',synthetic)
+ await page.click('#ask')
+ await page.waitForSelector('#ask:enabled')
+ const success=JSON.parse(await page.locator('#receipt').textContent())
+ record('Synthetic HTTP 200 only | '+JSON.stringify(success))
+ assert.ok(!JSON.stringify(success).includes(synthetic))
+ assert.ok(success.validSuggestion&&success.catalogReads===1&&success.specialistsCompleted===1&&success.streamTextEvents>0)
+ assert.equal(simulated,4)
+ assert.equal(await page.inputValue('#apiKey'),'')
+ assert.equal(await page.isVisible('#accept'),true)
+ await context.unroute(api)
+ record('PASS | synthetic streaming and tool delegation only. No real OpenRouter service or key used.')
  const expected=['large_targets','plain_language','step_by_step','text_scale','reduced_motion','high_contrast']
  const outcomes=[]
  for(const [site,index] of [[passport,0],[clinic,1],[pharmacy,2],[passport,3],[passport,4],[passport,5]]){
@@ -159,8 +216,10 @@ try{
  record('Observed '+outcomes.join(', '))
  assert.deepEqual(outcomes,expected)
  record('PASS | actual on-device model, read tool, delegation and visitor acceptance')
+ }
+ record('PASS | '+family+' consent, storage, partial approval and undo')
 }finally{
  await browser?.close()
  servers.forEach(s=>s.close())
- writeFileSync('browser-results.txt',log.join('\n')+'\n','utf8')
+ writeFileSync(family==='chrome'?'browser-results.txt':family+'-results.txt',log.join('\n')+'\n','utf8')
 }

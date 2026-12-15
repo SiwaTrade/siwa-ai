@@ -176,3 +176,28 @@ test('bridge offers public setting names only, no profile or writable action',as
  assert.equal(list[0].name,'list_supported_settings')
  assert.deepEqual(list[0].execute(),{supported:Object.keys(initial)})
 })
+
+test('provider summary never echoes raw events, text, identity or key material',async()=>{
+ const {summarizeRun}=await import('../test-dist/passport/agent.js')
+ const events=[
+  {phase:'end',kind:'model_call',status:'ok',mock:false,verifiedReal:true,respModel:'PRIVATE'},
+  {phase:'end',kind:'model_call',status:'error',httpStatus:401,responseText:'PRIVATE'},
+  {phase:'end',kind:'model_call',status:'error',httpStatus:'PRIVATE'},
+  {phase:'update',kind:'model_call',streamChunk:'PRIVATE'},
+  {phase:'end',kind:'tool',tool:'website_list_supported_settings',status:'ok'},
+  {phase:'end',kind:'agent',agent:'reader',status:'ok'},
+  {phase:'end',kind:'agent',agent:'layout',status:'error'},
+  {phase:'end',kind:'remote_call',status:'ok'}]
+ assert.deepEqual(summarizeRun(events,false),{validSuggestion:false,modelCalls:3,modelRepliesWithId:1,streamTextEvents:1,catalogReads:1,specialistsCompleted:1,peerCallsCompleted:1,httpErrors:[401]})
+})
+test('invalid source revision is rejected before files are generated',async()=>{
+ const {build}=await import('../build.js')
+ const previous=process.env.SIWA_SOURCE_COMMIT
+ try{
+  process.env.SIWA_SOURCE_COMMIT='invalid'
+  assert.throws(()=>build('test-dist',{}),/full source commit/)
+ }finally{
+  if(previous===undefined)delete process.env.SIWA_SOURCE_COMMIT
+  else process.env.SIWA_SOURCE_COMMIT=previous
+ }
+})
