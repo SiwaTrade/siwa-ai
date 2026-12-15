@@ -1,4 +1,4 @@
-Browser test 2026-12-15T02:24:11.892Z | https://siwa-efcs-passport.pages.dev | https://siwa-efcs-clinic.pages.dev | https://siwa-efcs-pharmacy.pages.dev
+Browser test 2026-12-15T02:31:41.939Z | https://siwa-efcs-passport.pages.dev | https://siwa-efcs-clinic.pages.dev | https://siwa-efcs-pharmacy.pages.dev
 Distinct origins: 3
 Engine webkit 26.0 | linux
 Source 76f7baf191e50e0c2e1100d85fbc3e16b8bca4b4
@@ -19,4 +19,4 @@ PASS | explicit on-device button switches provider without inference or download
 PASS | webkit consent, storage, partial approval and undo
 
 Source 76f7baf191e50e0c2e1100d85fbc3e16b8bca4b4
-Run https://github.com/SiwaTrade/siwa-ai/actions/runs/49446141825
+Run https://github.com/SiwaTrade/siwa-ai/actions/runs/49447195598

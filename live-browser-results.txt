@@ -1,4 +1,4 @@
-Browser test 2026-12-15T02:22:50.715Z | https://siwa-efcs-passport.pages.dev | https://siwa-efcs-clinic.pages.dev | https://siwa-efcs-pharmacy.pages.dev
+Browser test 2026-12-15T02:30:27.260Z | https://siwa-efcs-passport.pages.dev | https://siwa-efcs-clinic.pages.dev | https://siwa-efcs-pharmacy.pages.dev
 Distinct origins: 3
 Engine chrome 158.0.8127.88 | linux
 Source 76f7baf191e50e0c2e1100d85fbc3e16b8bca4b4
@@ -18,7 +18,7 @@ PASS | missing default key blocked before requests, no local fallback
 PASS | explicit on-device button switches provider without inference or downloads
 PASS | sanitized failure summary, simulated HTTP 401
 PASS | synthetic BYOK request intercepted with HTTP 401, no local fallback, no key in visible trace or web storage. Not a live provider call.
-Synthetic HTTP 200 only | {"at":"2026-12-15T02:22:53.582Z","site":"passport","source":"76f7baf191e50e0c2e1100d85fbc3e16b8bca4b4","route":"openrouter/free","validSuggestion":true,"modelCalls":4,"modelRepliesWithId":4,"streamTextEvents":2,"catalogReads":1,"specialistsCompleted":1,"peerCallsCompleted":0,"httpErrors":[]}
+Synthetic HTTP 200 only | {"at":"2026-12-15T02:30:30.599Z","site":"passport","source":"76f7baf191e50e0c2e1100d85fbc3e16b8bca4b4","route":"openrouter/free","validSuggestion":true,"modelCalls":4,"modelRepliesWithId":4,"streamTextEvents":2,"catalogReads":1,"specialistsCompleted":1,"peerCallsCompleted":0,"httpErrors":[]}
 PASS | synthetic streaming and tool delegation only. No real OpenRouter service or key used.
 https://siwa-efcs-passport.pages.dev
 Selected router | browser://siwa-local | Xenova/flan-t5-small
@@ -96,4 +96,4 @@ PASS | actual on-device model, read tool, delegation and visitor acceptance
 PASS | chrome consent, storage, partial approval and undo
 
 Source 76f7baf191e50e0c2e1100d85fbc3e16b8bca4b4
-Run https://github.com/SiwaTrade/siwa-ai/actions/runs/49446141825
+Run https://github.com/SiwaTrade/siwa-ai/actions/runs/49447195598

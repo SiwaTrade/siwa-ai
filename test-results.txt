@@ -5,67 +5,67 @@ TAP version 13
 # Subtest: empty permission list blocks all context
 ok 1 - empty permission list blocks all context
   ---
-  duration_ms: 1.571233
+  duration_ms: 1.144483
   type: 'test'
   ...
 # Subtest: medical data, injected nested strings and invalid values are discarded
 ok 2 - medical data, injected nested strings and invalid values are discarded
   ---
-  duration_ms: 0.222125
+  duration_ms: 0.22513
   type: 'test'
   ...
 # Subtest: share only the selected fields
 ok 3 - share only the selected fields
   ---
-  duration_ms: 0.079325
+  duration_ms: 0.083326
   type: 'test'
   ...
 # Subtest: reject inherited properties
 ok 4 - reject inherited properties
   ---
-  duration_ms: 0.128345
+  duration_ms: 0.132879
   type: 'test'
   ...
 # Subtest: require correct window, origin, type and request ID
 ok 5 - require correct window, origin, type and request ID
   ---
-  duration_ms: 0.574939
+  duration_ms: 0.561642
   type: 'test'
   ...
 # Subtest: unknown rewrite cannot change a medical or numerical instruction
 ok 6 - unknown rewrite cannot change a medical or numerical instruction
   ---
-  duration_ms: 0.101698
+  duration_ms: 0.133209
   type: 'test'
   ...
 # Subtest: reference network rejects unknown tool references
 ok 7 - reference network rejects unknown tool references
   ---
-  duration_ms: 1.105127
+  duration_ms: 1.122742
   type: 'test'
   ...
 # Subtest: display actions reject unknown fields, invalid values and unsupported commands
 ok 8 - display actions reject unknown fields, invalid values and unsupported commands
   ---
-  duration_ms: 0.375754
+  duration_ms: 0.351006
   type: 'test'
   ...
 # Subtest: passport public manifest, network and links return CORS
 ok 9 - passport public manifest, network and links return CORS
   ---
-  duration_ms: 30.523963
+  duration_ms: 33.486491
   type: 'test'
   ...
 # Subtest: clinic public manifest, network and links return CORS
 ok 10 - clinic public manifest, network and links return CORS
   ---
-  duration_ms: 6.786574
+  duration_ms: 7.233573
   type: 'test'
   ...
 # Subtest: pharmacy public manifest, network and links return CORS
 ok 11 - pharmacy public manifest, network and links return CORS
   ---
-  duration_ms: 6.948814
+  duration_ms: 7.732018
   type: 'test'
   ...
 # clinic simulated decision bodies [{"type":"decision","approved":false},{"type":"decision","approved":true,"access_needs":{"text_scale":1.5,"large_targets":true}}]
@@ -77,85 +77,85 @@ ok 11 - pharmacy public manifest, network and links return CORS
 # Subtest: local phrase service rejects an untrusted origin
 ok 12 - local phrase service rejects an untrusted origin
   ---
-  duration_ms: 3.415148
+  duration_ms: 1.832535
   type: 'test'
   ...
 # Subtest: clinic simulated browser windows + zero-fetch profile path + deny and approve
 ok 13 - clinic simulated browser windows + zero-fetch profile path + deny and approve
   ---
-  duration_ms: 2.08574
+  duration_ms: 2.25403
   type: 'test'
   ...
 # Subtest: pharmacy simulated browser windows + zero-fetch profile path + deny and approve
 ok 14 - pharmacy simulated browser windows + zero-fetch profile path + deny and approve
   ---
-  duration_ms: 1.700621
+  duration_ms: 1.810403
   type: 'test'
   ...
 # Subtest: approved local phrase call returns only reviewed wording
 ok 15 - approved local phrase call returns only reviewed wording
   ---
-  duration_ms: 4.992387
+  duration_ms: 5.379055
   type: 'test'
   ...
 # Subtest: passport uses the pinned Engine, real OpenRouter route and a bounded loop
 ok 16 - passport uses the pinned Engine, real OpenRouter route and a bounded loop
   ---
-  duration_ms: 10.241924
+  duration_ms: 12.018279
   type: 'test'
   ...
 # Subtest: clinic uses the pinned Engine, real OpenRouter route and a bounded loop
 ok 17 - clinic uses the pinned Engine, real OpenRouter route and a bounded loop
   ---
-  duration_ms: 8.442879
+  duration_ms: 9.542585
   type: 'test'
   ...
 # Subtest: pharmacy uses the pinned Engine, real OpenRouter route and a bounded loop
 ok 18 - pharmacy uses the pinned Engine, real OpenRouter route and a bounded loop
   ---
-  duration_ms: 9.65087
+  duration_ms: 9.878923
   type: 'test'
   ...
 # Subtest: constrained model adapter requires the site receipt and respects model output
 ok 19 - constrained model adapter requires the site receipt and respects model output
   ---
-  duration_ms: 1.268401
+  duration_ms: 1.686798
   type: 'test'
   ...
 # Subtest: untrusted model prose cannot become a display action
 ok 20 - untrusted model prose cannot become a display action
   ---
-  duration_ms: 0.522086
+  duration_ms: 0.692095
   type: 'test'
   ...
 # Subtest: public site action reveals only names of supported settings
 ok 21 - public site action reveals only names of supported settings
   ---
-  duration_ms: 0.417265
+  duration_ms: 0.610326
   type: 'test'
   ...
 # Subtest: no provider selection means OpenRouter and a missing key stops before inference
 ok 22 - no provider selection means OpenRouter and a missing key stops before inference
   ---
-  duration_ms: 0.694188
+  duration_ms: 0.885406
   type: 'test'
   ...
 # Subtest: bridge offers public setting names only, no profile or writable action
 ok 23 - bridge offers public setting names only, no profile or writable action
   ---
-  duration_ms: 0.642414
+  duration_ms: 1.021174
   type: 'test'
   ...
 # Subtest: provider summary never echoes raw events, text, identity or key material
 ok 24 - provider summary never echoes raw events, text, identity or key material
   ---
-  duration_ms: 0.234204
+  duration_ms: 0.477142
   type: 'test'
   ...
 # Subtest: invalid source revision is rejected before files are generated
 ok 25 - invalid source revision is rejected before files are generated
   ---
-  duration_ms: 0.142365
+  duration_ms: 0.351672
   type: 'test'
   ...
 1..25
@@ -166,7 +166,7 @@ ok 25 - invalid source revision is rejected before files are generated
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 386.990959
+# duration_ms 359.620967
 
 Source 76f7baf191e50e0c2e1100d85fbc3e16b8bca4b4
-Run https://github.com/SiwaTrade/siwa-ai/actions/runs/49446141825
+Run https://github.com/SiwaTrade/siwa-ai/actions/runs/49447195598
