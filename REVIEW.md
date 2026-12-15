@@ -1,5 +1,13 @@
 # Review checklist
 
+## Public demo
+
+Open the [passport](https://siwa-efcs-passport.pages.dev/), [clinic](https://siwa-efcs-clinic.pages.dev/) and [pharmacy](https://siwa-efcs-pharmacy.pages.dev/) in the same browser profile. See the [Cognizant output](live-results.txt), [Chrome report](live-browser-results.txt) and [test source](test/browser.mjs).
+
+The Chrome test saves synthetic preferences once. On each recipient it checks for a missing passport in that origin's storage and observes the actual decision message from the passport. It compares the message with a known expected subset and the inspector, excluding the one-time request ID. The refusal case must contain no display settings. An automated test also checks that the peer consent prompt appears before the test accepts it.
+
+The provider test uses a synthetic key intercepted by the test harness with an HTTP 401 response. It checks rejection and the absence of an automatic local fallback. Successful OpenRouter streaming still needs a separate live test with a real credential.
+
 ## Evidence boundaries
 
 1. Verify the source in src, test and vendor. The builder produces network declarations and copies Cognizant's runtime unchanged. Compare the checker hash in the run with the pinned upstream script.
