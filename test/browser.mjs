@@ -3,6 +3,7 @@
 import {chromium,firefox,webkit} from 'playwright-core'
 import assert from 'node:assert/strict'
 import {writeFileSync} from 'node:fs'
+import {prepareAgent,checkPeer,permissionTest} from './sly-data.mjs'
 const urls=process.argv.slice(2)
 const family=process.env.SIWA_BROWSER||'chrome'
 const engine={chrome:chromium,firefox,webkit}[family]
@@ -182,11 +183,13 @@ try{
  assert.equal(await page.isVisible('#accept'),true)
  await context.unroute(api)
  record('PASS | synthetic streaming and tool delegation only. No real OpenRouter service or key used.')
+ await permissionTest({page,context,clinic,pharmacy,api,synthetic,record})
  const expected=['large_targets','plain_language','step_by_step','text_scale','reduced_motion','high_contrast']
  const outcomes=[]
  for(const [site,index] of [[passport,0],[clinic,1],[pharmacy,2],[passport,3],[passport,4],[passport,5]]){
   await page.goto(site+'/')
-  await page.click('.assistant > summary')
+  const approved=site===passport?null:await prepareAgent(page,site)
+  if(!approved)await page.click('.assistant > summary')
   await page.selectOption('#provider','local')
   await page.selectOption('#goal',String(index))
   await page.click('#ask')
@@ -205,6 +208,7 @@ try{
   if(site!==passport){
    assert.equal(activity.match(/Tool .*website_list_supported_settings/g)?.length,2)
    record('PASS | both caller and peer executed public metadata reads')
+   await checkPeer(page,approved,record,'real FLAN-T5 on device')
   }
   assert.match(activity,/Agent .*access_guide/)
   assert.match(activity,/Agent .* (reader|layout)/)

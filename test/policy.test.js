@@ -201,3 +201,54 @@ test('invalid source revision is rejected before files are generated',async()=>{
   else process.env.SIWA_SOURCE_COMMIT=previous
  }
 })
+
+for(const site of ['clinic','pharmacy']){
+ const modules=async()=>import('../test-dist/'+site+'/permission.js')
+ const graph=()=>jsonForSite(site)
+ function jsonForSite(name){
+  const spec=JSON.parse(readFileSync('test-dist/'+name+'/'+name+'.network.json'))
+  return new AgentNetwork(spec,name)
+ }
+ test(site+' uses the published rule to pass only the approved subset',async()=>{
+  const {privateInput,checkPolicy}=await modules()
+  const raw=privateInput({text_scale:1.25,large_targets:true,diagnosis:'discard',health_notes:'discard',other:{secret:'discard'}})
+  assert.equal(raw.health_notes,'SYNTHETIC_SIWA_7e493')
+  assert.equal(JSON.stringify(raw).includes('discard'),false)
+  assert.deepEqual(checkPolicy(graph(),site,raw),{access_needs:{text_scale:1.25,large_targets:true}})
+  assert.throws(()=>privateInput({health_notes:'discard'}))
+  assert.throws(()=>privateInput({large_targets:false}))
+ })
+ test(site+' fails closed if a rule is missing or expanded',async()=>{
+  const {privateInput,checkPolicy}=await modules()
+  for(const direction of ['to_downstream','from_downstream']){
+   for(const bad of [[],null,true,['access_needs','health_notes'],{access_needs:true}]){
+    const g=graph()
+    g.getAgentSpec(g.findFrontMan()).allow[direction].sly_data=bad
+    assert.throws(()=>checkPolicy(g,site,privateInput({plain_language:true})))
+   }
+  }
+ })
+}
+test('peer evidence requires matching remote and acceptance events and never copies values',async()=>{
+ const {observeBoundary}=await import('../test-dist/clinic/permission.js')
+ const lines=[],observe=observeBoundary(line=>lines.push(line))
+ const start={kind:'remote_call',phase:'start',id:'call',parent:'tool',network:'siwa_ai',peerOrigin:new URL(origins.passport).host,requestPayload:{sly_data:{access_needs:'<redacted>'}}}
+ const returned={kind:'sly_data_accepted',phase:'note',parent:'tool',keys:['access_needs']}
+ observe(returned)
+ assert.equal(lines.length,0)
+ observe(start)
+ observe(returned)
+ observe({...start,phase:'end',status:'ok'})
+ observe({...returned,parent:'unrelated'})
+ assert.equal(lines.length,1)
+ observe(returned)
+ assert.match(lines[1],/sly_data_accepted/)
+ observe(returned)
+ assert.equal(lines.length,2)
+ observe({...start,id:'second'})
+ observe(returned)
+ assert.equal(lines.length,3)
+ observe({...start,requestPayload:{sly_data:{access_needs:'DO_NOT_COPY',health_notes:'DO_NOT_COPY'}}})
+ assert.match(lines.at(-1),/unexpected/)
+ assert.doesNotMatch(lines.join(' '),/DO_NOT_COPY/)
+})
