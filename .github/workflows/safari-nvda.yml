@@ -7,7 +7,7 @@ on:
 permissions: {}
 jobs:
   safari:
-    runs-on: macos-26
+    runs-on: macos-15-intel
     timeout-minutes: 9
     steps:
       - uses: actions/setup-python@v6
@@ -17,7 +17,8 @@ jobs:
         run: |
           sudo safaridriver --enable
           safaridriver --version
-          open -a Safari https://siwa-efcs-passport.pages.dev/
+          sw_vers
+          uname -m
           python -m pip install -q 'selenium>=4.30,<5'
           python -u - <<'PY'
           import json, platform
@@ -112,10 +113,11 @@ jobs:
             await pause(450)
             let spoken=''
             try {
-              const observed=await nvda.capture(async()=>{await action();await pause(950)},{timeout:5500})
+              const observed=await nvda.capture(async()=>{await action();await pause(1600)},{timeout:5500})
               spoken=observed.spokenPhrase || ''
             } catch(e) { console.log('Capture issue',label,e.message.slice(0,155)) }
             console.log(label,JSON.stringify(spoken.slice(0,450)))
+            console.log('DOM focus',await page.evaluate(()=>document.activeElement.id))
             if(!pattern.test(spoken)) missing.push(label)
           }
           async function visit(site){
@@ -129,18 +131,23 @@ jobs:
             await nvda.start()
             console.log('NVDA',nvda.version,'Chrome',browser.version())
             await visit('passport')
-            await hear('Slider name',()=>page.focus('#scale'),/text size/i)
+            await page.focus('#reset')
+            await pause(1200)
+            await hear('Slider name',()=>page.keyboard.press('Tab'),/text size/i)
             await hear('Increase',()=>page.keyboard.press('ArrowRight'),/150/)
             await hear('Decrease',()=>page.keyboard.press('ArrowLeft'),/125/)
             await hear('Switch name',()=>page.focus('#large_targets'),/larger buttons/i)
             for(const state of ['off','on']) await hear('Toggle '+state,()=>page.keyboard.press('Space'),state==='off'?/off|not checked/i:/\bon\b|checked/i)
             await page.focus('#save')
+            await pause(1200)
             await hear('Save',()=>page.keyboard.press('Enter'),/saved/i)
             for(const site of ['clinic','pharmacy']){
               await visit(site)
               await hear(site+' trigger',()=>page.focus('#connect'),/Siwa/i)
               await hear(site+' dialog',()=>page.keyboard.press('Enter'),/connect|review settings|cancel/i)
+              await pause(1500)
               await hear(site+' focus return',()=>page.keyboard.press('Escape'),/Siwa/i)
+              if(await page.evaluate(()=>document.activeElement.id)!=='connect')missing.push(site+' DOM return')
             }
             console.log('Missing expected speech',missing)
             if(missing.length)process.exitCode=1
