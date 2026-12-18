@@ -7,7 +7,7 @@ on:
 permissions: {}
 jobs:
   safari:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 9
     steps:
       - uses: actions/setup-python@v6
@@ -17,6 +17,7 @@ jobs:
         run: |
           sudo safaridriver --enable
           safaridriver --version
+          open -a Safari https://siwa-efcs-passport.pages.dev/
           python -m pip install -q 'selenium>=4.30,<5'
           python -u - <<'PY'
           import json, platform
@@ -24,7 +25,13 @@ jobs:
           from selenium.webdriver.support.ui import WebDriverWait
           from selenium.webdriver.support import expected_conditions as EC
           from selenium.webdriver.common.by import By
-          with webdriver.Safari() as d:
+          from selenium.common.exceptions import SessionNotCreatedException
+          try:
+              safari=webdriver.Safari()
+          except SessionNotCreatedException:
+              print('Safari did not accept the first session. Retrying once.')
+              safari=webdriver.Safari()
+          with safari as d:
               print('macOS',platform.mac_ver()[0], d.capabilities['browserName'],d.capabilities['browserVersion'])
               assert d.capabilities['browserName'].lower()=='safari'
               wait=WebDriverWait(d,18)
@@ -98,15 +105,16 @@ jobs:
           import {nvda} from '@guidepup/guidepup'
           import {chromium} from 'playwright-core'
           import {setTimeout as pause} from 'node:timers/promises'
-          const browser = await chromium.launch({channel:'chrome',headless:false})
+          const browser = await chromium.launch({channel:'chrome',headless:false,args:['--force-renderer-accessibility']})
           const page = await browser.newPage()
           const missing=[]
           async function hear(label,action,pattern){
             await pause(450)
-            await nvda.clearSpokenPhraseLog()
-            await action()
-            await pause(1900)
-            const spoken=(await nvda.spokenPhraseLog()).join(' | ')
+            let spoken=''
+            try {
+              const observed=await nvda.capture(async()=>{await action();await pause(950)},{timeout:5500})
+              spoken=observed.spokenPhrase || ''
+            } catch(e) { console.log('Capture issue',label,e.message.slice(0,155)) }
             console.log(label,JSON.stringify(spoken.slice(0,450)))
             if(!pattern.test(spoken)) missing.push(label)
           }
