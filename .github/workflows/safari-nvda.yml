@@ -26,7 +26,7 @@ jobs:
           from selenium.webdriver.support.ui import WebDriverWait
           from selenium.webdriver.support import expected_conditions as EC
           from selenium.webdriver.common.by import By
-          from selenium.common.exceptions import SessionNotCreatedException
+          from selenium.common.exceptions import SessionNotCreatedException, NoSuchWindowException
           try:
               safari=webdriver.Safari()
           except SessionNotCreatedException:
@@ -53,21 +53,26 @@ jobs:
                   d.switch_to.window(next(h for h in d.window_handles if h!=main))
                   el('#deny')
                   assert d.current_url.startswith('https://siwa-efcs-passport.pages.dev/')
-              def back():
+              def decide(button):
+                  # Safari can report the popup closed before click() returns.
+                  try: click(button)
+                  except NoSuchWindowException:
+                      if d.window_handles != [main]: raise
+                      print('Popup closed during click. Checking result in the opener.')
                   d.switch_to.window(main)
                   wait.until(EC.number_of_windows_to_be(1))
               for site,expected in [('clinic',{'text_scale':1.25,'large_targets':True}),('pharmacy',{'plain_language':True})]:
                   visit(site)
                   popup()
-                  click('#deny')
-                  back()
+                  decide('#deny')
                   wait.until(lambda _: 'declined' in el('#info').text.lower())
+                  assert not el('#connect').get_attribute('disabled')
+                  assert not any(e.is_displayed() for e in d.find_elements(By.ID,'undo'))
                   print('PASS',site,'decline')
                   popup()
                   for cb in d.find_elements(By.CSS_SELECTOR,'.permission input'):
                       if cb.is_selected() != (cb.get_attribute('value') in expected): cb.click()
-                  click('#allow')
-                  back()
+                  decide('#allow')
                   el('#undo')
                   click('#inspect')
                   data=json.loads(el('#payload').text)
@@ -95,7 +100,7 @@ jobs:
         shell: bash
         run: |
           npm init -y >/dev/null
-          npm install --no-audit --no-fund @guidepup/guidepup @guidepup/setup playwright-core
+          npm install --no-audit --no-fund @guidepup/guidepup@0.40.0 @guidepup/setup@0.29.3 playwright-core@1.66.1
           npm ls --depth=0
           npx @guidepup/setup setup --ci
           npx @guidepup/setup install nvda
@@ -120,6 +125,13 @@ jobs:
             console.log('DOM focus',await page.evaluate(()=>document.activeElement.id))
             if(!pattern.test(spoken)) missing.push(label)
           }
+          async function nativeKey(label,key,pattern){
+            await nvda.clearSpokenPhraseLog()
+            await nvda.press(key)
+            const speech=await nvda.lastSpokenPhrase()
+            console.log('NVDA key',key,label,JSON.stringify(speech),'DOM focus',await page.evaluate(()=>document.activeElement.id))
+            if(!pattern.test(speech||'')) missing.push(label)
+          }
           async function visit(site){
             await page.goto('https://siwa-efcs-'+site+'.pages.dev/')
             await page.bringToFront()
@@ -140,13 +152,14 @@ jobs:
             for(const state of ['off','on']) await hear('Toggle '+state,()=>page.keyboard.press('Space'),state==='off'?/off|not checked/i:/\bon\b|checked/i)
             await page.focus('#save')
             await pause(1200)
-            await hear('Save',()=>page.keyboard.press('Enter'),/saved/i)
+            await nativeKey('Save','Enter',/saved/i)
+            console.log('Rendered save status',await page.innerText('#status'))
             for(const site of ['clinic','pharmacy']){
               await visit(site)
               await hear(site+' trigger',()=>page.focus('#connect'),/Siwa/i)
               await hear(site+' dialog',()=>page.keyboard.press('Enter'),/connect|review settings|cancel/i)
               await pause(1500)
-              await hear(site+' focus return',()=>page.keyboard.press('Escape'),/Siwa/i)
+              await nativeKey(site+' focus return','Escape',/Use Siwa AI/i)
               if(await page.evaluate(()=>document.activeElement.id)!=='connect')missing.push(site+' DOM return')
             }
             console.log('Missing expected speech',missing)
