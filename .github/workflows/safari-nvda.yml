@@ -1,0 +1,143 @@
+name: Safari and NVDA live checks
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/safari-nvda.yml']
+permissions: {}
+jobs:
+  safari:
+    runs-on: macos-15
+    timeout-minutes: 9
+    steps:
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Test the three live origins with Apple Safari
+        run: |
+          sudo safaridriver --enable
+          safaridriver --version
+          python -m pip install -q 'selenium>=4.30,<5'
+          python -u - <<'PY'
+          import json, platform
+          from selenium import webdriver
+          from selenium.webdriver.support.ui import WebDriverWait
+          from selenium.webdriver.support import expected_conditions as EC
+          from selenium.webdriver.common.by import By
+          with webdriver.Safari() as d:
+              print('macOS',platform.mac_ver()[0], d.capabilities['browserName'],d.capabilities['browserVersion'])
+              assert d.capabilities['browserName'].lower()=='safari'
+              wait=WebDriverWait(d,18)
+              def el(q): return wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR,q)))
+              def click(q): el(q).click()
+              def visit(site):
+                  d.get('https://siwa-efcs-'+site+'.pages.dev/')
+                  print(site, el('h1').text,el('footer').text[-90:])
+              visit('passport')
+              click('#save')
+              wait.until(lambda _: 'Saved on this device' in el('#status').text)
+              print('PASS save sample')
+              main=d.current_window_handle
+              def popup():
+                  click('#connect')
+                  click('#review')
+                  wait.until(EC.number_of_windows_to_be(2))
+                  d.switch_to.window(next(h for h in d.window_handles if h!=main))
+                  el('#deny')
+                  assert d.current_url.startswith('https://siwa-efcs-passport.pages.dev/')
+              def back():
+                  d.switch_to.window(main)
+                  wait.until(EC.number_of_windows_to_be(1))
+              for site,expected in [('clinic',{'text_scale':1.25,'large_targets':True}),('pharmacy',{'plain_language':True})]:
+                  visit(site)
+                  popup()
+                  click('#deny')
+                  back()
+                  wait.until(lambda _: 'declined' in el('#info').text.lower())
+                  print('PASS',site,'decline')
+                  popup()
+                  for cb in d.find_elements(By.CSS_SELECTOR,'.permission input'):
+                      if cb.is_selected() != (cb.get_attribute('value') in expected): cb.click()
+                  click('#allow')
+                  back()
+                  el('#undo')
+                  click('#inspect')
+                  data=json.loads(el('#payload').text)
+                  assert data=={'access_needs':expected},data
+                  print('PASS',site,'receipt',data)
+                  click('#close')
+                  click('#undo')
+                  wait.until(EC.invisibility_of_element_located((By.ID,'undo')))
+                  d.refresh()
+                  el('#connect')
+                  click('#inspect')
+                  assert 'No settings received' in el('#payload').text
+                  click('#close')
+                  print('PASS',site,'undo and reload')
+          PY
+  nvda:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Set up a disposable Windows desktop
+        shell: bash
+        run: |
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund @guidepup/guidepup @guidepup/setup playwright-core
+          npm ls --depth=0
+          npx @guidepup/setup setup --ci
+          npx @guidepup/setup install nvda
+      - name: Observe actual NVDA speech on live sample pages
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          import {nvda} from '@guidepup/guidepup'
+          import {chromium} from 'playwright-core'
+          import {setTimeout as pause} from 'node:timers/promises'
+          const browser = await chromium.launch({channel:'chrome',headless:false})
+          const page = await browser.newPage()
+          const missing=[]
+          async function hear(label,action,pattern){
+            await pause(450)
+            await nvda.clearSpokenPhraseLog()
+            await action()
+            await pause(1900)
+            const spoken=(await nvda.spokenPhraseLog()).join(' | ')
+            console.log(label,JSON.stringify(spoken.slice(0,450)))
+            if(!pattern.test(spoken)) missing.push(label)
+          }
+          async function visit(site){
+            await page.goto('https://siwa-efcs-'+site+'.pages.dev/')
+            await page.bringToFront()
+            await page.waitForSelector('h1')
+            console.log(site,await page.title())
+            await pause(1600)
+          }
+          try {
+            await nvda.start()
+            console.log('NVDA',nvda.version,'Chrome',browser.version())
+            await visit('passport')
+            await hear('Slider name',()=>page.focus('#scale'),/text size/i)
+            await hear('Increase',()=>page.keyboard.press('ArrowRight'),/150/)
+            await hear('Decrease',()=>page.keyboard.press('ArrowLeft'),/125/)
+            await hear('Switch name',()=>page.focus('#large_targets'),/larger buttons/i)
+            for(const state of ['off','on']) await hear('Toggle '+state,()=>page.keyboard.press('Space'),state==='off'?/off|not checked/i:/\bon\b|checked/i)
+            await page.focus('#save')
+            await hear('Save',()=>page.keyboard.press('Enter'),/saved/i)
+            for(const site of ['clinic','pharmacy']){
+              await visit(site)
+              await hear(site+' trigger',()=>page.focus('#connect'),/Siwa/i)
+              await hear(site+' dialog',()=>page.keyboard.press('Enter'),/connect|review settings|cancel/i)
+              await hear(site+' focus return',()=>page.keyboard.press('Escape'),/Siwa/i)
+            }
+            console.log('Missing expected speech',missing)
+            if(missing.length)process.exitCode=1
+          } finally {
+            await nvda.stop().catch(()=>{})
+            await browser.close()
+          }
+          JS
